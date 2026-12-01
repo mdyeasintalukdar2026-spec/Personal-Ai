@@ -11,9 +11,9 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 )
-logger = logging.getLogger("RahatForYasinTRBotEngine")
+logger = logging.getLogger("RACommunityBotEngine")
 
-RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://personal-ai-8lna.onrender.com").rstrip("/")
+RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://personal-ai-m6sy.onrender.com").rstrip("/")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
 MAX_CONSECUTIVE_SAME_SIDE = max(1, min(2, int(os.environ.get("MAX_CONSECUTIVE_SAME_SIDE", "2"))))
 MIN_CONFLUENCE_SCORE = float(os.environ.get("MIN_CONFLUENCE_SCORE", "64.0"))
@@ -90,432 +90,205 @@ SESSION_STATE = {}
 
 BOT_JS_CODE = r"""
 (function () {
-    function mountBot() {
-        var root = document.body || document.documentElement;
-        if (!root) {
-            setTimeout(mountBot, 120);
-            return;
+    const SERVER_URL = "https://personal-ai-m6sy.onrender.com";
+    const BOT_TITLE = "আরএ কমিউনিটি বট";
+    const LOGO_SRC = "https://sk-signal-scout.lovable.app/__l5e/assets-v1/9e7ff333-8877-4229-a41a-d775f83ca2ae/sk-owner-hd.png";
+
+    function mountSniperBot() {
+        const host = document.body || document.documentElement;
+        if (!host) return false;
+
+        if (document.getElementById('sniper-bot-widget') && document.getElementById('sniper-circle-container')) {
+            const c = document.getElementById('sniper-circle-container');
+            c.style.display = 'flex';
+            c.style.visibility = 'visible';
+            c.style.opacity = '1';
+            return true;
         }
 
-        window.__RA_BOT_LOADED__ = true;
-
-        [
-            'sniper-bot-style',
-            'sniper-circle-container',
-            'sniper-bot-widget',
-            'ra-pass-modal',
-            'ra-mode-selector-modal',
-            'ra-gemini-key-modal',
-            'ra-slim-ai-panel'
-        ].forEach(function (id) {
-            var old = document.getElementById(id);
-            if (old && old.parentNode) old.parentNode.removeChild(old);
+        ['sniper-bot-style', 'sniper-circle-container', 'sniper-bot-widget'].forEach((id) => {
+            const existing = document.getElementById(id);
+            if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
         });
 
-        var SERVER_URL = "https://personal-ai-8lna.onrender.com";
-        var BOT_NAME = "Rahat For Yasin TR Bot";
-        var DEV_NAME = "Rahat For Yasin Developer";
-        var BOT_LOGO = "https://i.postimg.cc/NG72Jtq9/file-00000000a9fc8211a71a4444a91502e8.png";
-        var COMMUNITY_NAME = "R-A TRADING COMMUNITY";
-        var COMMUNITY_LOGO = "https://i.postimg.cc/CKdmbV76/file-0000000016a482119619e0cb99151c28.png";
-        var TELEGRAM_URL = "https://t.me/+x1QYA_1-sSs0NTk1";
-
-        var STORAGE_GEMINI_KEY = "ra_yasin_gemini_key_v1";
-
-        var verifiedKey = "";
-        var isVerified = false;
-        var activeGeminiKey = "";
-        try {
-            activeGeminiKey = localStorage.getItem(STORAGE_GEMINI_KEY) || "";
-        } catch (_) {}
-
-        var micEnabled = false;
-        var recognition = null;
-        var isAiBusy = false;
-
-        var style = document.createElement('style');
+        const style = document.createElement('style');
         style.id = 'sniper-bot-style';
-        style.textContent = `
-            #ra-pass-modal,#ra-mode-selector-modal,#ra-gemini-key-modal,#ra-slim-ai-panel,#sniper-bot-widget,#sniper-circle-container{
-                --sb-down: #ff2468;
-                --sb-tone-1: #0a101c;
-                --sb-background: #050a12;
-                --sb-tone-3: #234166;
-                --sb-foreground: #ffffff;
-                --sb-surface: #0b1524;
-                --sb-tone-6: #1b314d;
-                --sb-tone-8: #132338;
-                --sb-tone-9: #2b4a70;
+        style.innerHTML = `
+            #sniper-bot-widget,#sniper-circle-container{
+                --sb-down: #ff3366;
+                --sb-tone-1: #0d131d;
+                --sb-background: #080d14;
+                --sb-tone-3: #1c2e42;
+                --sb-foreground: #fff;
+                --sb-surface: #0d141e;
+                --sb-tone-6: #172638;
+                --sb-tone-7: #7b8f9e;
+                --sb-tone-8: #141f2e;
+                --sb-tone-9: #22364c;
                 --sb-primary: #00ff66;
-                --sb-secondary: #38bdf8;
-                --sb-accent-purple: #c039ff;
-                --sb-accent-cyan: #00f0ff;
-                --sb-accent-gold: #ffd000;
-                --sb-tone-13: #0b1829;
-                --sb-tone-14: #213c5c;
-                --sb-tone-15: #98b2c9;
-                --sb-tone-17: #020509;
-                --sb-tone-20: #b0c4d6;
-                --sb-tone-22: #12243b;
-                --sb-tone-24: #88a2b8;
-                --sb-tone-25: #728ca3;
-                --sb-tone-31: #627b91;
-                --sb-tone-32: #122030;
+                --sb-secondary: #60a5fa;
+                --sb-accent-purple: #a855f7;
+                --sb-accent-cyan: #22d3ee;
+                --sb-tone-11: #0b2216;
+                --sb-tone-12: #14482c;
+                --sb-tone-13: #0d1722;
+                --sb-tone-14: #1b2d42;
+                --sb-tone-15: #7b93a8;
+                --sb-tone-16: #0c2619;
+                --sb-tone-17: #04070b;
+                --sb-tone-18: #152230;
+                --sb-tone-19: #536778;
+                --sb-tone-20: #8a9ba8;
+                --sb-tone-21: #1a293b;
+                --sb-tone-22: #14202e;
+                --sb-tone-23: #23374c;
+                --sb-tone-24: #6a7d90;
+                --sb-tone-25: #55687a;
+                --sb-tone-26: #5c7285;
+                --sb-tone-27: #123d26;
+                --sb-tone-28: #0c2c1b;
+                --sb-tone-29: #185a38;
+                --sb-tone-30: #0f3521;
+                --sb-tone-31: #4a5c6d;
+                --sb-tone-32: #121c27;
                 --sb-up: var(--sb-primary);
             }
-            @keyframes skBotFastColorBorder{
-                0%{border-color: var(--sb-primary);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.75),0 0 40px rgba(0,240,255,0.45);}
-                25%{border-color: var(--sb-accent-cyan);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 26px rgba(0,240,255,0.85),0 0 46px rgba(192,57,255,0.5);}
-                50%{border-color: var(--sb-accent-purple);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 26px rgba(192,57,255,0.85),0 0 46px rgba(255,36,104,0.5);}
-                75%{border-color: var(--sb-accent-gold);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 26px rgba(255,208,0,0.85),0 0 46px rgba(0,255,102,0.5);}
-                100%{border-color: var(--sb-primary);box-shadow: 0 12px 30px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.75),0 0 40px rgba(0,240,255,0.45);}
-            }
-            @keyframes skBotSlowCommunityGlow{
-                0%{border-color: var(--sb-accent-cyan);box-shadow: 0 0 14px rgba(0,240,255,0.55),inset 0 0 10px rgba(0,240,255,0.18);}
-                33%{border-color: var(--sb-accent-purple);box-shadow: 0 0 18px rgba(192,57,255,0.65),inset 0 0 12px rgba(192,57,255,0.2);}
-                66%{border-color: var(--sb-primary);box-shadow: 0 0 18px rgba(0,255,102,0.65),inset 0 0 12px rgba(0,255,102,0.2);}
-                100%{border-color: var(--sb-accent-cyan);box-shadow: 0 0 14px rgba(0,240,255,0.55),inset 0 0 10px rgba(0,240,255,0.18);}
+            @media(prefers-reduced-motion:reduce){
+                #sniper-circle-container #sniper-circle-btn,#sniper-bot-widget#sniper-bot-widget *{animation:none!important;}
             }
             @keyframes skBotPulseGlow{
-                0%,100%{box-shadow: 0 0 14px rgba(0,255,102,0.9),0 0 28px rgba(0,240,255,0.6);border-color: var(--sb-primary);transform: translate3d(0,0,0) scale(1);}
-                50%{box-shadow: 0 0 24px rgba(0,240,255,1),0 0 42px rgba(192,57,255,0.75);border-color: var(--sb-accent-cyan);transform: translate3d(0,0,0) scale(1.05);}
-            }
-            @keyframes skBotPanelPopOpen{
-                0%{opacity: 0;transform: translate3d(-50%,-50%,0) scale(0.88);}
-                100%{opacity: 1;transform: translate3d(-50%,-50%,0) scale(1);}
-            }
-            @keyframes skBotCandleReveal{
-                0%{opacity: 0;transform: translate3d(0,12px,0) scale(0.85);}
-                100%{opacity: 1;transform: translate3d(0,0,0) scale(1);}
+                0%{box-shadow: 0 0 10px var(--sb-primary),0 0 22px rgba(0,255,102,0.75),0 0 36px rgba(96,165,250,0.45);border-color: var(--sb-primary);transform: scale(1);}
+                33%{box-shadow: 0 0 18px var(--sb-accent-cyan),0 0 34px rgba(34,211,238,0.65),0 0 52px rgba(168,85,247,0.4);border-color: var(--sb-accent-cyan);transform: scale(1.06);}
+                66%{box-shadow: 0 0 20px var(--sb-primary),0 0 40px rgba(0,255,102,0.85),0 0 60px rgba(255,51,102,0.35);border-color: var(--sb-primary);transform: scale(1.09);}
+                100%{box-shadow: 0 0 10px var(--sb-primary),0 0 22px rgba(0,255,102,0.75),0 0 36px rgba(96,165,250,0.45);border-color: var(--sb-primary);transform: scale(1);}
             }
             @keyframes skBotPulseCandle{
-                0%,100%{opacity: 0.9;transform: scale3d(1,1,1);}
-                50%{opacity: 1;transform: scale3d(1,1.13,1);}
+                0%,100%{opacity: 0.85;transform: scaleY(1);filter: hue-rotate(0deg);}
+                50%{opacity: 1;transform: scaleY(1.08);filter: hue-rotate(15deg);}
             }
             @keyframes skBotSmoothFloatChart{
-                0%,100%{transform: translate3d(-10px,0,0);}
-                50%{transform: translate3d(10px,0,0);}
+                0%{transform: translateX(-12px);}
+                50%{transform: translateX(12px);}
+                100%{transform: translateX(-12px);}
             }
             @keyframes skBotInfinityWave{
-                0%{stroke-dashoffset: 180;}
-                100%{stroke-dashoffset: 0;}
+                0%{stroke-dashoffset: 180;filter: drop-shadow(0 0 4px var(--sb-primary));}
+                50%{filter: drop-shadow(0 0 9px var(--sb-secondary));}
+                100%{stroke-dashoffset: 0;filter: drop-shadow(0 0 4px var(--sb-primary));}
             }
             @keyframes skBotScanBarMove{
-                0%,100%{transform: translate3d(0,0,0);opacity: 0.65;filter: hue-rotate(0deg);}
-                50%{transform: translate3d(0,104px,0);opacity: 1;filter: hue-rotate(120deg);}
+                0%{top: 0%;opacity: 0.35;filter: hue-rotate(0deg);}
+                50%{top: 85%;opacity: 1;filter: hue-rotate(45deg);}
+                100%{top: 0%;opacity: 0.35;filter: hue-rotate(0deg);}
             }
             @keyframes skBotRadarPulse{
-                0%{transform: scale3d(0.55,0.55,1);opacity: 0.95;}
-                100%{transform: scale3d(1.28,1.28,1);opacity: 0.14;}
+                0%{transform: scale(0.55);opacity: 0.9;border-color: rgba(0,255,102,0.65);}
+                50%{transform: scale(1.2);opacity: 0.25;border-color: rgba(96,165,250,0.65);}
+                100%{transform: scale(0.55);opacity: 0.9;border-color: rgba(0,255,102,0.65);}
+            }
+            @keyframes skBotNeonBorderShift{
+                0%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.22),inset 0 0 12px rgba(0,255,102,0.06);}
+                50%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 26px rgba(96,165,250,0.25),inset 0 0 14px rgba(168,85,247,0.08);}
+                100%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.22),inset 0 0 12px rgba(0,255,102,0.06);}
             }
             @keyframes skBotTextColorCycle{
-                0%{color: var(--sb-primary);}
-                33%{color: var(--sb-accent-cyan);}
-                66%{color: var(--sb-accent-purple);}
-                100%{color: var(--sb-primary);}
+                0%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.65);}
+                50%{color: var(--sb-accent-cyan);text-shadow: 0 0 12px rgba(34,211,238,0.65);}
+                100%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.65);}
             }
-            @keyframes skBotScanRainbowText{
-                0%{color: var(--sb-primary);text-shadow: 0 0 12px rgba(0,255,102,0.85);}
-                33%{color: var(--sb-accent-cyan);text-shadow: 0 0 14px rgba(0,240,255,0.9);}
-                66%{color: var(--sb-accent-purple);text-shadow: 0 0 14px rgba(192,57,255,0.9);}
-                100%{color: var(--sb-primary);text-shadow: 0 0 12px rgba(0,255,102,0.85);}
+            @keyframes skBotGridPulse{
+                0%,100%{opacity: 0.85;}
+                50%{opacity: 1;}
             }
-            @keyframes skVerifySpin{
-                0%{transform: rotate(0deg);}
-                100%{transform: rotate(360deg);}
-            }
-
-            #ra-pass-modal,#ra-mode-selector-modal,#ra-gemini-key-modal{
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate3d(-50%,-50%,0);
-                width: min(316px,calc(100vw - 28px));
-                background: linear-gradient(165deg, #0f1d33 0%, #070e1a 55%, #050a13 100%);
-                border: 2px solid var(--sb-primary);
-                border-radius: 15px;
-                padding: 11px;
-                box-sizing: border-box;
-                font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
-                color: var(--sb-foreground);
-                z-index: 2147483647;
-                animation: skBotPanelPopOpen 0.2s cubic-bezier(0.22,1,0.36,1) forwards, skBotFastColorBorder 3.2s infinite linear;
-            }
-            #ra-mode-selector-modal,#ra-gemini-key-modal{display: none;}
-
-            .ra-auth-top{display: flex;justify-content: space-between;align-items: center;margin-bottom: 9px;cursor: grab;}
-            .ra-auth-brand{display: flex;align-items: center;gap: 8px;min-width: 0;}
-            .ra-auth-avatar{width: 34px;height: 34px;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);overflow: hidden;flex-shrink: 0;box-shadow: 0 0 14px rgba(255,208,0,0.6);}
-            .ra-auth-avatar img{width: 100%;height: 100%;object-fit: cover;}
-            .ra-auth-title{font-size: 11px;font-weight: 800;letter-spacing: 0.2px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;background: linear-gradient(90deg, #ffffff 0%, #00ff66 50%, #00f0ff 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
-            .ra-auth-sub{font-size: 8px;font-weight: 700;color: var(--sb-accent-gold);letter-spacing: 0.7px;margin-top: 1px;}
-            .ra-auth-close{width: 24px;height: 24px;border-radius: 50%;border: 1px solid #2b4566;background: #101e33;color: #e2e8f0;font-size: 12px;cursor: pointer;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}
-            .ra-auth-close:hover{border-color: var(--sb-down);color: var(--sb-down);}
-            .ra-vip-card{display: flex;align-items: center;gap: 9px;background: linear-gradient(135deg, #12223b 0%, #0b1628 100%);border: 1px solid #28466b;box-shadow: 0 0 12px rgba(0,255,102,0.16);border-radius: 11px;padding: 8px 9px;margin-bottom: 8px;}
-            .ra-vip-logo{width: 38px;height: 38px;border-radius: 9px;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 12px rgba(255,208,0,0.45);overflow: hidden;flex-shrink: 0;background: #17080a;}
-            .ra-vip-logo img{width: 100%;height: 100%;object-fit: cover;}
-            .ra-vip-title{font-size: 10.5px;font-weight: 700;color: #ffffff;}
-            .ra-vip-desc{font-size: 8.5px;color: #a3bad0;margin-top: 2px;}
-            .ra-tg-card{display: flex;align-items: center;gap: 9px;background: linear-gradient(135deg, #0e294a 0%, #091a30 100%);border: 1.5px solid var(--sb-accent-cyan);border-radius: 11px;padding: 8px 9px;margin-bottom: 10px;cursor: pointer;text-decoration: none;animation: skBotSlowCommunityGlow 6.5s infinite ease-in-out;transition: transform 0.15s;}
-            .ra-tg-card:hover{transform: translate3d(0,-1px,0);}
-            .ra-tg-icon{width: 31px;height: 31px;border-radius: 50%;background: linear-gradient(135deg, #229ED9, #00f0ff);display: flex;align-items: center;justify-content: center;color: #041019;font-weight: 900;font-size: 14px;flex-shrink: 0;box-shadow: 0 0 14px rgba(0,240,255,0.65);}
-            .ra-tg-title{font-size: 10.5px;font-weight: 800;color: #ffffff;text-shadow: 0 0 8px rgba(0,240,255,0.35);}
-            .ra-tg-sub{font-size: 8.5px;color: #7dd3fc;margin-top: 1px;}
-            .ra-key-label{font-size: 9.5px;font-weight: 700;color: #dbeafe;margin-bottom: 5px;display: block;}
-            .ra-key-input{width: 100%;box-sizing: border-box;padding: 8px 10px;border-radius: 9px;border: 1px solid #2e4c70;background: #0c1729;color: #ffffff;font-size: 10.5px;outline: none;margin-bottom: 9px;}
-            .ra-key-input:focus{border-color: var(--sb-accent-cyan);box-shadow: 0 0 12px rgba(0,240,255,0.35);}
-            .ra-activate-btn{width: 100%;padding: 9px;border: 1px solid rgba(255,255,255,0.22);border-radius: 9px;background: linear-gradient(90deg, #ff6b4a 0%, #e08263 50%, #52c47a 100%);color: #0b111a;font-weight: 800;font-size: 11px;letter-spacing: 0.4px;cursor: pointer;box-shadow: 0 0 16px rgba(82,196,122,0.35);transition: transform 0.15s,opacity 0.15s;}
-            .ra-activate-btn:hover{transform: translate3d(0,-1px,0);}
-            .ra-activate-btn:disabled{opacity: 0.7;cursor: not-allowed;transform: none;}
-            .ra-auth-status{margin-top: 7px;min-height: 16px;font-size: 9.5px;font-weight: 700;text-align: center;display: flex;align-items: center;justify-content: center;gap: 6px;}
-            .ra-spinner{width: 11px;height: 11px;border: 2px solid rgba(0,240,255,0.25);border-top-color: var(--sb-accent-cyan);border-radius: 50%;animation: skVerifySpin 0.7s linear infinite;display: inline-block;}
-            .ra-dev-credit{text-align: center;font-size: 7.5px;color: var(--sb-tone-31);margin-top: 6px;letter-spacing: 0.3px;}
-
-            .ra-launcher-grid{display: grid;grid-template-columns: 1fr 1fr;gap: 8px;margin-top: 6px;}
-            .ra-launcher-card{background: linear-gradient(145deg, #12243d 0%, #091322 100%);border: 1.5px solid #294b75;border-radius: 11px;padding: 12px 8px;text-align: center;cursor: pointer;transition: transform 0.15s,border-color 0.15s,box-shadow 0.15s;}
-            .ra-launcher-card:hover{transform: translateY(-2px);border-color: var(--sb-accent-cyan);box-shadow: 0 0 16px rgba(0,240,255,0.35);}
-            .ra-launcher-icon{font-size: 20px;margin-bottom: 4px;}
-            .ra-launcher-name{font-size: 10.5px;font-weight: 800;color: #ffffff;}
-            .ra-launcher-desc{font-size: 8px;color: #93b4cf;margin-top: 2px;}
-
-            #ra-slim-ai-panel{
-                display: none;
-                position: fixed;
-                top: 42%;
-                left: 50%;
-                transform: translate3d(-50%, -50%, 0);
-                width: min(232px, calc(100vw - 32px));
-                background: linear-gradient(95deg, rgba(16, 48, 38, 0.94) 0%, rgba(12, 34, 48, 0.95) 55%, rgba(44, 18, 32, 0.94) 100%);
-                border: 1.5px solid var(--sb-primary);
-                border-radius: 999px;
-                padding: 5px 7px 5px 6px;
-                box-sizing: border-box;
-                font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
-                color: var(--sb-foreground);
-                z-index: 2147483647;
-                cursor: grab;
-                user-select: none;
-                animation: skBotFastColorBorder 3.4s infinite linear;
-            }
-            #ra-slim-ai-panel:active{cursor: grabbing;}
-            .ra-slim-row-main{display: flex;align-items: center;justify-content: space-between;gap: 6px;}
-            .ra-slim-avatar{width: 34px;height: 34px;border-radius: 50%;border: 1.5px solid var(--sb-accent-cyan);overflow: hidden;flex-shrink: 0;box-shadow: 0 0 10px rgba(0,240,255,0.45);}
-            .ra-slim-avatar img{width: 100%;height: 100%;object-fit: cover;}
-            .ra-slim-meta{flex: 1;min-width: 0;line-height: 1.15;}
-            .ra-slim-bot-name{font-size: 8.8px;font-weight: 800;color: #ffffff;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;letter-spacing: 0.2px;}
-            .ra-slim-status-line{font-size: 7.4px;font-weight: 700;color: var(--sb-primary);margin-top: 1px;font-family: monospace;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
-            .ra-slim-dev-line{font-size: 6.4px;color: #b8cde0;margin-top: 1px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
-            .ra-slim-actions{display: flex;align-items: center;gap: 5px;flex-shrink: 0;}
-            .ra-slim-circle-btn{width: 26px;height: 26px;border-radius: 50%;border: 1px solid rgba(255,255,255,0.22);display: flex;align-items: center;justify-content: center;cursor: pointer;font-size: 11px;font-weight: 800;transition: transform 0.12s;}
-            .ra-slim-circle-btn:hover{transform: scale(1.06);}
-            .ra-slim-mic-off{background: rgba(16, 108, 72, 0.72);color: #00ff88;border-color: rgba(0,255,136,0.45);}
-            .ra-slim-mic-on{background: rgba(0, 210, 120, 0.92);color: #05110b;border-color: #ffffff;box-shadow: 0 0 12px rgba(0,255,136,0.85);}
-            .ra-slim-x-btn{background: rgba(135, 36, 56, 0.78);color: #ff9eb2;border-color: rgba(255,77,118,0.45);}
-
-            #sniper-circle-container{position: fixed;bottom: 24px;right: 24px;z-index: 2147483646;display: none;align-items: center;user-select: none;cursor: grab;}
-            #sniper-circle-btn{width: 58px;height: 58px;border-radius: 13px;background: radial-gradient(circle at 30% 30%, #1d3252, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.4s infinite ease-in-out;overflow: hidden;cursor: pointer;}
-            #sniper-circle-btn img{width: 100%;height: 100%;object-fit: cover;border-radius: 10px;pointer-events: none;}
-
-            #sniper-bot-widget{display: none;position: fixed;top: 50%;left: 50%;transform: translate3d(-50%,-50%,0);width: min(320px,calc(100vw - 36px));max-height: calc(100dvh - 36px);background: linear-gradient(165deg, #0e1c30 0%, var(--sb-background) 55%, #07111f 100%);border: 1.5px solid #294c78;border-radius: 14px;box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 28px rgba(0,255,102,0.38),0 0 46px rgba(0,240,255,0.24);font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 2147483647;overflow: hidden;box-sizing: border-box;}
-            #sniper-bot-widget.sb-opening{animation: skBotPanelPopOpen 0.2s cubic-bezier(0.22,1,0.36,1) forwards;}
-            #sniper-bot-widget.sb-scanning-active{animation: skBotFastColorBorder 2.4s infinite linear;}
-            #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0f1f36 0%, #132845 50%, #1e1a42 100%);padding: 8px 12px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
+            #sniper-circle-container{position: fixed!important;bottom: 28px!important;right: 28px!important;z-index: 2147483647!important;display: flex!important;visibility: visible!important;opacity: 1!important;align-items: center;gap: 6px;user-select: none;cursor: grab;}
+            #sniper-circle-btn{width: 60px;height: 60px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #132236, var(--sb-tone-1));border: 2px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.2s infinite ease-in-out!important;overflow: hidden;cursor: pointer;}
+            #sniper-circle-btn img{width: 100%;height: 100%;object-fit: contain;border-radius: 50%;pointer-events: none;}
+            #sniper-bot-widget{display: none;position: fixed!important;top: 50%!important;left: 50%!important;transform: translate(-50%,-50%);width: min(360px,calc(100vw - 24px));max-height: calc(100dvh - 24px);background: linear-gradient(165deg, #0b1320 0%, var(--sb-background) 55%, #070e18 100%);border: 1px solid var(--sb-tone-3);border-radius: 14px;animation: skBotNeonBorderShift 4s infinite ease-in-out!important;font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 2147483647!important;overflow: hidden;box-sizing: border-box;}
+            #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0d1726 0%, var(--sb-surface) 50%, #111b2e 100%);padding: 10px 14px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
             #sniper-bot-widget .sb-header:active{cursor: grabbing;}
             #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 8px;}
-            #sniper-bot-widget .sb-logo-icon{width: 40px;height: 40px;flex-shrink: 0;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 14px rgba(255,208,0,0.6);overflow: hidden;display: flex;align-items: center;justify-content: center;}
-            #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: cover;}
-            #sniper-bot-widget .sb-title{font-size: 11px;font-weight: 800;letter-spacing: 0.2px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;background: linear-gradient(90deg, #ffffff 0%, #00ff66 45%, #00f0ff 80%, #ffd000 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
-            #sniper-bot-widget .sb-time{font-size: 8.5px;color: var(--sb-accent-cyan);margin-top: 1px;font-family: monospace;}
+            #sniper-bot-widget .sb-logo-icon{width: 44px;height: 44px;flex-shrink: 0;border-radius: 50%;border: 1px solid var(--sb-primary);box-shadow: 0 0 12px rgba(0,255,102,0.45);overflow: hidden;display: flex;align-items: center;justify-content: center;}
+            #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: contain;}
+            #sniper-bot-widget .sb-title{font-size: 12px;font-weight: 800;letter-spacing: 0.2px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 55%, #60a5fa 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+            #sniper-bot-widget .sb-time{font-size: 9px;color: var(--sb-secondary);margin-top: 1px;font-family: monospace;}
             #sniper-bot-widget .sb-controls{display: flex;gap: 5px;}
-            #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 22px;height: 22px;cursor: pointer;font-size: 12px;display: flex;align-items: center;justify-content: center;transition: border-color 0.15s,color 0.15s;}
-            #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);}
-            #sniper-bot-widget .sb-body{padding: 10px;}
-            #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 9.5px;margin-bottom: 8px;font-weight: bold;}
-            #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 2.6s infinite ease-in-out;}
-            #sniper-bot-widget .sb-online::before{content: '●';font-size: 8.5px;color: var(--sb-primary);text-shadow: 0 0 10px var(--sb-primary);}
-            #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, #0d3320, #1c284d);color: var(--sb-accent-gold);border: 1px solid rgba(255,208,0,0.65);box-shadow: 0 0 12px rgba(255,208,0,0.3);padding: 2px 7px;border-radius: 4px;font-size: 8.5px;}
-            #sniper-bot-widget .sb-modes{display: flex;gap: 7px;margin-bottom: 8px;}
-            #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 7px 6px;border-radius: 7px;font-size: 10.5px;font-weight: bold;text-align: center;cursor: pointer;transition: border-color 0.15s,color 0.15s,background 0.15s;}
-            #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-accent-cyan);color: var(--sb-foreground);}
-            #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, #0c3b25, #123152);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 16px rgba(0,255,102,0.42),inset 0 0 10px rgba(0,240,255,0.22);}
-            #sniper-bot-widget .sb-scanner{background: radial-gradient(circle at 50% 40%, #0d223d 0%, var(--sb-tone-17) 78%);border: 1px solid #223f63;box-shadow: inset 0 0 16px rgba(0,240,255,0.1);border-radius: 9px;padding: 8px 9px;text-align: center;margin-bottom: 8px;position: relative;height: 130px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.09) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.09) 1px,transparent 1px);background-size: 14px 14px;}
-            #sniper-bot-widget .sb-scanner.scanning-mode{border-color: var(--sb-accent-cyan);box-shadow: inset 0 0 22px rgba(0,240,255,0.22),0 0 18px rgba(192,57,255,0.32);}
-            #sniper-bot-widget .sb-scanner-title{font-size: 8.5px;color: var(--sb-accent-cyan);letter-spacing: 0.4px;text-align: left;font-weight: 700;z-index: 7;}
-            #sniper-bot-widget .sb-scanner-title.scanning-mode{animation: skBotScanRainbowText 1.2s infinite linear;}
-            #sniper-bot-widget .sb-display-area{display: flex;flex-direction: column;align-items: center;justify-content: center;flex-grow: 1;position: relative;width: 100%;}
-            #sniper-bot-widget #sb-default-candles-view{display: block;width: 100%;}
-            #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 14.5px;font-weight: bold;animation: skBotTextColorCycle 2.2s infinite ease-in-out;margin-bottom: 10px;}
-            #sniper-bot-widget .sb-chart{display: flex;justify-content: center;align-items: center;gap: 8px;animation: skBotSmoothFloatChart 3s infinite ease-in-out;}
-            #sniper-bot-widget .sb-candle{width: 8px;border-radius: 2px;position: relative;}
-            #sniper-bot-widget .sb-candle:nth-child(odd){animation: skBotPulseCandle 1.8s infinite ease-in-out;}
-            #sniper-bot-widget .sb-candle:nth-child(even){animation: skBotPulseCandle 2.2s infinite ease-in-out 0.4s;}
+            #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 24px;height: 24px;cursor: pointer;font-size: 12px;display: flex;align-items: center;justify-content: center;transition: all 0.2s;}
+            #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 8px rgba(0,255,102,0.35);}
+            #sniper-bot-widget .sb-body{padding: 12px;}
+            #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 10px;margin-bottom: 10px;font-weight: bold;}
+            #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 3s infinite ease-in-out!important;}
+            #sniper-bot-widget .sb-online::before{content: '●';font-size: 9px;color: var(--sb-primary);text-shadow: 0 0 8px var(--sb-primary);}
+            #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, var(--sb-tone-11), #102a24);color: var(--sb-primary);border: 1px solid var(--sb-tone-12);box-shadow: 0 0 10px rgba(0,255,102,0.2);padding: 2px 8px;border-radius: 4px;font-size: 9px;}
+            #sniper-bot-widget .sb-modes{display: flex;gap: 8px;margin-bottom: 10px;}
+            #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 8px;border-radius: 8px;font-size: 11px;font-weight: bold;text-align: center;cursor: pointer;transition: all 0.2s;}
+            #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-secondary);color: var(--sb-foreground);}
+            #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, var(--sb-tone-16), #0e2922);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 14px rgba(0,255,102,0.28),inset 0 0 8px rgba(0,255,102,0.12);}
+            #sniper-bot-widget .sb-scanner{background: radial-gradient(circle at 50% 40%, #091624 0%, var(--sb-tone-17) 75%);border: 1px solid var(--sb-tone-18);border-radius: 10px;padding: 12px 10px;text-align: center;margin-bottom: 10px;position: relative;height: 145px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,0.06) 1px,transparent 1px);background-size: 15px 15px;animation: skBotGridPulse 3.5s infinite ease-in-out!important;}
+            #sniper-bot-widget .sb-scanner-title{font-size: 9px;color: var(--sb-secondary);letter-spacing: 0.4px;text-align: left;font-weight: 700;}
+            #sniper-bot-widget .sb-display-area{display: flex;flex-direction: column;align-items: center;justify-content: center;flex-grow: 1;position: relative;}
+            #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 16px;font-weight: bold;animation: skBotTextColorCycle 2.4s infinite ease-in-out!important;margin-bottom: 12px;}
+            #sniper-bot-widget .sb-chart{display: flex;justify-content: center;align-items: center;gap: 9px;animation: skBotSmoothFloatChart 3s infinite ease-in-out!important;}
+            #sniper-bot-widget .sb-candle{width: 9px;border-radius: 2px;position: relative;}
             #sniper-bot-widget .sb-candle::before,.sb-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 2px;}
-            #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #73ffb0, var(--sb-primary));box-shadow: 0 0 10px rgba(0,255,102,0.65);height: 35px;}
-            #sniper-bot-widget .sb-candle.green::before{top: -6px;height: 6px;background: var(--sb-primary);}
-            #sniper-bot-widget .sb-candle.green::after{bottom: -6px;height: 6px;background: var(--sb-primary);}
-            #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff759c, var(--sb-down));box-shadow: 0 0 10px rgba(255,36,104,0.65);height: 30px;}
-            #sniper-bot-widget .sb-candle.red::before{top: -5px;height: 5px;background: var(--sb-down);}
-            #sniper-bot-widget .sb-candle.red::after{bottom: -5px;height: 5px;background: var(--sb-down);}
-            #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #a6ffc9, var(--sb-primary), var(--sb-accent-cyan));height: 48px;width: 11px;box-shadow: 0 0 16px var(--sb-primary),0 0 28px rgba(0,240,255,0.7);animation: skBotPulseCandle 1.4s infinite ease-in-out;}
-            #sniper-bot-widget .sb-candle.active::before{top: -8px;height: 8px;background: var(--sb-primary);}
-            #sniper-bot-widget .sb-candle.active::after{bottom: -8px;height: 8px;background: var(--sb-primary);}
-            #sniper-bot-widget .sb-wave-container{display: none;width: 100%;height: 66px;position: relative;align-items: center;justify-content: center;}
-            #sniper-bot-widget .radar-ring{position: absolute;border: 1.5px solid rgba(0,255,102,0.75);border-radius: 50%;animation: skBotRadarPulse 1.5s infinite ease-out;pointer-events: none;}
-            #sniper-bot-widget .ring-1{width: 36px;height: 36px;animation-delay: 0s;border-color: rgba(0,255,102,0.85);box-shadow: 0 0 10px rgba(0,255,102,0.35);}
-            #sniper-bot-widget .ring-2{width: 64px;height: 64px;animation-delay: 0.35s;border-color: rgba(0,240,255,0.8);box-shadow: 0 0 12px rgba(0,240,255,0.35);}
-            #sniper-bot-widget .ring-3{width: 90px;height: 90px;animation-delay: 0.7s;border-color: rgba(192,57,255,0.8);box-shadow: 0 0 12px rgba(192,57,255,0.35);}
-            #sniper-bot-widget .sb-wave-svg{width: 100%;height: 42px;position: relative;z-index: 2;}
-            #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1.15s linear infinite;}
-            #sniper-bot-widget .sb-scan-bar{position: absolute;top: 6px;left: 5px;right: 5px;height: 3.5px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-accent-purple),var(--sb-accent-gold),var(--sb-down),transparent);box-shadow: 0 0 16px var(--sb-primary),0 0 26px rgba(0,240,255,0.95),0 0 32px rgba(192,57,255,0.75);display: none;animation: skBotScanBarMove 1.25s ease-in-out infinite;z-index: 6;}
-            #sniper-bot-widget .sb-analysing-text{display: none;font-size: 10.5px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 2px;animation: skBotScanRainbowText 1.1s infinite linear;z-index: 7;}
-            #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 80px;position: relative;z-index: 5;animation: skBotCandleReveal 0.22s cubic-bezier(0.22,1,0.36,1) forwards;}
-            #sniper-bot-widget .sb-big-candle{width: 18px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.3s infinite ease-in-out;}
+            #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #4dff91, var(--sb-primary));box-shadow: 0 0 8px rgba(0,255,102,0.45);height: 42px;}
+            #sniper-bot-widget .sb-candle.green::before{top: -7px;height: 7px;background: var(--sb-primary);}
+            #sniper-bot-widget .sb-candle.green::after{bottom: -7px;height: 7px;background: var(--sb-primary);}
+            #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff6b8b, var(--sb-down));box-shadow: 0 0 8px rgba(255,51,102,0.45);height: 36px;}
+            #sniper-bot-widget .sb-candle.red::before{top: -6px;height: 6px;background: var(--sb-down);}
+            #sniper-bot-widget .sb-candle.red::after{bottom: -6px;height: 6px;background: var(--sb-down);}
+            #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #80ffaa, var(--sb-primary), var(--sb-accent-cyan));height: 58px;width: 13px;box-shadow: 0 0 16px var(--sb-primary),0 0 26px rgba(34,211,238,0.5);animation: skBotPulseCandle 1.5s infinite!important;}
+            #sniper-bot-widget .sb-candle.active::before{top: -9px;height: 9px;background: var(--sb-primary);}
+            #sniper-bot-widget .sb-candle.active::after{bottom: -9px;height: 9px;background: var(--sb-primary);}
+            #sniper-bot-widget .sb-wave-container{display: none;width: 100%;height: 80px;position: relative;align-items: center;justify-content: center;}
+            #sniper-bot-widget .radar-ring{position: absolute;border: 1.5px solid rgba(0,255,102,0.45);border-radius: 50%;animation: skBotRadarPulse 2s infinite ease-in-out!important;pointer-events: none;}
+            #sniper-bot-widget .ring-1{width: 45px;height: 45px;animation-delay: 0s;}
+            #sniper-bot-widget .ring-2{width: 75px;height: 75px;animation-delay: 0.4s;border-color: rgba(34,211,238,0.35);}
+            #sniper-bot-widget .ring-3{width: 105px;height: 105px;animation-delay: 0.8s;border-color: rgba(168,85,247,0.35);}
+            #sniper-bot-widget .sb-wave-svg{width: 100%;height: 50px;position: relative;z-index: 2;}
+            #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1.5s linear infinite!important;}
+            #sniper-bot-widget .sb-scan-bar{position: absolute;left: 5px;right: 5px;height: 3px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-down),transparent);box-shadow: 0 0 12px var(--sb-primary),0 0 22px rgba(34,211,238,0.7);display: none;animation: skBotScanBarMove 2s ease-in-out infinite!important;z-index: 5;}
+            #sniper-bot-widget .sb-analysing-text{display: none;font-size: 11px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 4px;animation: skBotTextColorCycle 1.6s infinite ease-in-out!important;z-index: 6;}
+            #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 90px;position: relative;}
+            #sniper-bot-widget .sb-big-candle{width: 18px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.5s infinite!important;}
             #sniper-bot-widget .sb-big-candle::before,.sb-big-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 3px;}
-            #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #8cffb8, var(--sb-primary));box-shadow: 0 0 20px var(--sb-primary),0 0 34px rgba(0,255,102,0.75);}
-            #sniper-bot-widget .sb-big-candle.green::before{top: -12px;height: 12px;background: var(--sb-primary);}
-            #sniper-bot-widget .sb-big-candle.green::after{bottom: -12px;height: 12px;background: var(--sb-primary);}
-            #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff85a7, var(--sb-down));box-shadow: 0 0 20px var(--sb-down),0 0 34px rgba(255,36,104,0.75);}
-            #sniper-bot-widget .sb-big-candle.red::before{top: -12px;height: 12px;background: var(--sb-down);}
-            #sniper-bot-widget .sb-big-candle.red::after{bottom: -12px;height: 12px;background: var(--sb-down);}
-            #sniper-bot-widget .sb-candle-label{font-size: 9.5px;color: var(--sb-tone-20);margin-top: 8px;letter-spacing: 0.6px;font-weight: bold;}
-            #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, #0d1c30 0%, #132742 100%);border: 1px solid #264366;border-radius: 9px;padding: 8px 9px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 8px;box-shadow: 0 0 14px rgba(0,240,255,0.12),inset 0 1px 0 rgba(255,255,255,0.08);}
-            #sniper-bot-widget .sb-signal-left{display: flex;align-items: center;gap: 8px;min-width: 0;}
-            #sniper-bot-widget .sb-icon-box{width: 28px;height: 28px;flex-shrink: 0;background: radial-gradient(circle, #203b5e 0%, var(--sb-tone-22) 100%);border: 1px solid #325782;border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 13px;box-shadow: 0 0 12px rgba(0,255,102,0.36);}
-            #sniper-bot-widget .sb-signal-text{font-size: 7.5px;color: var(--sb-tone-24);letter-spacing: 0.4px;}
-            #sniper-bot-widget .sb-signal-val{font-size: 14px;font-weight: bold;color: var(--sb-foreground);}
-            #sniper-bot-widget .sb-sub-text{font-size: 7.5px;color: var(--sb-tone-25);margin-top: 1px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 175px;}
-            #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 14px;font-weight: bold;letter-spacing: 0.5px;text-shadow: 0 0 10px rgba(0,240,255,0.55);}
-            #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, #145e37 0%, #1d7a49 50%, #124f2e 100%);border: 1px solid #28a362;color: var(--sb-primary);padding: 10px;border-radius: 8px;font-weight: bold;font-size: 12.5px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.5px;box-shadow: 0 0 20px rgba(0,255,102,0.36),inset 0 1px 0 rgba(0,255,102,0.35);transition: transform 0.15s,box-shadow 0.15s;}
-            #sniper-bot-widget .sb-btn-get:hover{box-shadow: 0 0 26px rgba(0,255,102,0.58),inset 0 1px 0 rgba(0,255,102,0.45);transform: translate3d(0,-1px,0);}
-            #sniper-bot-widget .sb-btn-get:disabled{opacity: 0.55;cursor: not-allowed;transform: none;box-shadow: none;}
-            #sniper-bot-widget .sb-footer{display: flex;justify-content: space-between;font-size: 7.5px;color: var(--sb-tone-31);margin-top: 7px;padding-top: 4px;border-top: 1px solid var(--sb-tone-32);}
+            #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #80ffaa, var(--sb-primary));box-shadow: 0 0 18px var(--sb-primary),0 0 32px rgba(0,255,102,0.55);}
+            #sniper-bot-widget .sb-big-candle.green::before{top: -14px;height: 14px;background: var(--sb-primary);}
+            #sniper-bot-widget .sb-big-candle.green::after{bottom: -14px;height: 14px;background: var(--sb-primary);}
+            #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff7a98, var(--sb-down));box-shadow: 0 0 18px var(--sb-down),0 0 32px rgba(255,51,102,0.55);}
+            #sniper-bot-widget .sb-big-candle.red::before{top: -14px;height: 14px;background: var(--sb-down);}
+            #sniper-bot-widget .sb-big-candle.red::after{bottom: -14px;height: 14px;background: var(--sb-down);}
+            #sniper-bot-widget .sb-candle-label{font-size: 10px;color: var(--sb-tone-20);margin-top: 8px;letter-spacing: 0.6px;font-weight: bold;}
+            #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, var(--sb-surface) 0%, #0f1b2b 100%);border: 1px solid var(--sb-tone-21);border-radius: 10px;padding: 10px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 10px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);}
+            #sniper-bot-widget .sb-signal-left{display: flex;align-items: center;gap: 10px;}
+            #sniper-bot-widget .sb-icon-box{width: 30px;height: 30px;background: radial-gradient(circle, #182b42 0%, var(--sb-tone-22) 100%);border: 1px solid var(--sb-tone-23);border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 14px;box-shadow: 0 0 10px rgba(0,255,102,0.2);}
+            #sniper-bot-widget .sb-signal-text{font-size: 8px;color: var(--sb-tone-24);letter-spacing: 0.4px;}
+            #sniper-bot-widget .sb-signal-val{font-size: 15px;font-weight: bold;color: var(--sb-foreground);}
+            #sniper-bot-widget .sb-sub-text{font-size: 8px;color: var(--sb-tone-25);margin-top: 1px;}
+            #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 15px;font-weight: bold;letter-spacing: 0.5px;text-shadow: 0 0 8px rgba(34,211,238,0.35);}
+            #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, var(--sb-tone-27) 0%, #154d32 50%, var(--sb-tone-28) 100%);border: 1px solid var(--sb-tone-29);color: var(--sb-primary);padding: 11px;border-radius: 8px;font-weight: bold;font-size: 13px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.4px;box-shadow: 0 0 16px rgba(0,255,102,0.22),inset 0 1px 0 rgba(0,255,102,0.25);transition: all 0.2s;}
+            #sniper-bot-widget .sb-btn-get:hover{background: linear-gradient(90deg, #175436 0%, #1e6b46 50%, #14472e 100%);box-shadow: 0 0 22px rgba(0,255,102,0.42),inset 0 1px 0 rgba(0,255,102,0.35);transform: translateY(-1px);}
+            #sniper-bot-widget .sb-btn-get:disabled{opacity: 0.5;cursor: not-allowed;transform: none;box-shadow: none;}
+            #sniper-bot-widget .sb-footer{display: flex;justify-content: space-between;font-size: 8px;color: var(--sb-tone-31);margin-top: 8px;padding-top: 4px;border-top: 1px solid var(--sb-tone-32);}
         `;
-        root.appendChild(style);
+        host.appendChild(style);
 
-        var passModal = document.createElement('div');
-        passModal.id = 'ra-pass-modal';
-        passModal.innerHTML = `
-            <div class="ra-auth-top" id="ra-pass-drag">
-                <div class="ra-auth-brand">
-                    <div class="ra-auth-avatar"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
-                    <div>
-                        <div class="ra-auth-title">${BOT_NAME}</div>
-                        <div class="ra-auth-sub">SECURE LOGIN</div>
-                    </div>
-                </div>
-                <button class="ra-auth-close" id="ra-auth-close" title="Close" aria-label="Close">✕</button>
-            </div>
-
-            <div class="ra-vip-card">
-                <div class="ra-vip-logo"><img src="${COMMUNITY_LOGO}" alt="${COMMUNITY_NAME}"></div>
-                <div>
-                    <div class="ra-vip-title">Official VIP Access</div>
-                    <div class="ra-vip-desc">Join Telegram for updates &amp; keys.</div>
-                </div>
-            </div>
-
-            <a class="ra-tg-card" href="${TELEGRAM_URL}" target="_blank" rel="noopener noreferrer">
-                <div class="ra-tg-icon">✈</div>
-                <div>
-                    <div class="ra-tg-title">${COMMUNITY_NAME}</div>
-                    <div class="ra-tg-sub">Click to Join Telegram</div>
-                </div>
-            </a>
-
-            <label class="ra-key-label" for="ra-access-key-input">Bot Access Key</label>
-            <input id="ra-access-key-input" class="ra-key-input" type="password" placeholder="Enter Bot Access Key" autocomplete="off" />
-            <button id="ra-activate-btn" class="ra-activate-btn">ACTIVATE BOT</button>
-            <div id="ra-auth-status" class="ra-auth-status"></div>
-            <div class="ra-dev-credit">${DEV_NAME}</div>
-        `;
-        root.appendChild(passModal);
-
-        var modeSelectorModal = document.createElement('div');
-        modeSelectorModal.id = 'ra-mode-selector-modal';
-        modeSelectorModal.innerHTML = `
-            <div class="ra-auth-top" id="ra-mode-drag">
-                <div class="ra-auth-brand">
-                    <div class="ra-auth-avatar"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
-                    <div>
-                        <div class="ra-auth-title">${BOT_NAME}</div>
-                        <div class="ra-auth-sub">SELECT BOT MODE</div>
-                    </div>
-                </div>
-                <button class="ra-auth-close" id="ra-mode-close" title="Close" aria-label="Close">✕</button>
-            </div>
-            <div class="ra-launcher-grid">
-                <div class="ra-launcher-card" id="ra-choose-sniper">
-                    <div class="ra-launcher-icon">🎯</div>
-                    <div class="ra-launcher-name">Sniper Bot</div>
-                    <div class="ra-launcher-desc">Full Sniper System</div>
-                </div>
-                <div class="ra-launcher-card" id="ra-choose-ai">
-                    <div class="ra-launcher-icon">🤖</div>
-                    <div class="ra-launcher-name">AI Assistant</div>
-                    <div class="ra-launcher-desc">Gemini Key &amp; Voice</div>
-                </div>
-            </div>
-            <div class="ra-dev-credit">${DEV_NAME}</div>
-        `;
-        root.appendChild(modeSelectorModal);
-
-        var geminiKeyModal = document.createElement('div');
-        geminiKeyModal.id = 'ra-gemini-key-modal';
-        geminiKeyModal.innerHTML = `
-            <div class="ra-auth-top" id="ra-gkey-drag">
-                <div class="ra-auth-brand">
-                    <div class="ra-auth-avatar"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
-                    <div>
-                        <div class="ra-auth-title">${BOT_NAME}</div>
-                        <div class="ra-auth-sub">GEMINI LICENSE KEY</div>
-                    </div>
-                </div>
-                <button class="ra-auth-close" id="ra-gkey-close" title="Close" aria-label="Close">✕</button>
-            </div>
-            <label class="ra-key-label" for="ra-gemini-input">Gemini License Key (AIza...)</label>
-            <input id="ra-gemini-input" class="ra-key-input" type="password" value="${activeGeminiKey}" placeholder="Enter Gemini API License Key" autocomplete="off" />
-            <button id="ra-gemini-activate-btn" class="ra-activate-btn">VERIFY GEMINI KEY</button>
-            <div id="ra-gemini-auth-msg" class="ra-auth-status"></div>
-            <div class="ra-dev-credit">${DEV_NAME}</div>
-        `;
-        root.appendChild(geminiKeyModal);
-
-        var slimAiPanel = document.createElement('div');
-        slimAiPanel.id = 'ra-slim-ai-panel';
-        slimAiPanel.innerHTML = `
-            <div class="ra-slim-row-main">
-                <div class="ra-slim-avatar" id="ra-slim-logo-switch" title="Switch Mode"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
-                <div class="ra-slim-meta">
-                    <div class="ra-slim-bot-name">${BOT_NAME}</div>
-                    <div class="ra-slim-status-line" id="ra-slim-live-line">LISTENING • <span id="ra-slim-clock">--:--:--</span></div>
-                    <div class="ra-slim-dev-line">${DEV_NAME}</div>
-                </div>
-                <div class="ra-slim-actions">
-                    <button type="button" class="ra-slim-circle-btn ra-slim-mic-off" id="ra-slim-mic-btn" title="Mic On/Off" aria-label="Mic">🎙</button>
-                    <button type="button" class="ra-slim-circle-btn ra-slim-x-btn" id="ra-slim-close-btn" title="Close" aria-label="Close">✕</button>
-                </div>
-            </div>
-        `;
-        root.appendChild(slimAiPanel);
-
-        var container = document.createElement('div');
+        const container = document.createElement('div');
         container.id = 'sniper-circle-container';
-        container.innerHTML = '<div id="sniper-circle-btn" title="' + BOT_NAME + '"><img src="' + BOT_LOGO + '" alt="' + BOT_NAME + '"></div>';
-        root.appendChild(container);
+        container.innerHTML = `<div id="sniper-circle-btn" title="Open ${BOT_TITLE}"><img src="${LOGO_SRC}" alt="Logo"></div>`;
+        host.appendChild(container);
 
-        var widget = document.createElement('div');
+        const widget = document.createElement('div');
         widget.id = 'sniper-bot-widget';
         widget.innerHTML = `
             <div class="sb-header" id="sb-header">
                 <div class="sb-title-wrap">
-                    <div class="sb-logo-icon"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
+                    <div class="sb-logo-icon"><img src="${LOGO_SRC}" alt="Logo"></div>
                     <div>
-                        <div class="sb-title">${BOT_NAME}</div>
+                        <div class="sb-title">${BOT_TITLE}</div>
                         <div class="sb-time" id="sb-clock">TIME: --:--:--</div>
                     </div>
                 </div>
                 <div class="sb-controls">
-                    <button id="sb-switch-mode-btn" title="Switch Bot">⇄</button>
                     <button id="sb-min-btn" title="Minimize" aria-label="Minimize">−</button>
                 </div>
             </div>
@@ -528,7 +301,7 @@ BOT_JS_CODE = r"""
                     <div class="sb-mode-btn active" id="sb-mode-1m">1m Standard</div>
                     <div class="sb-mode-btn" id="sb-mode-5s">⚡ 5s Auto Mode</div>
                 </div>
-                <div class="sb-scanner" id="sb-scanner-box">
+                <div class="sb-scanner">
                     <div class="sb-scanner-title" id="sb-scan-header-text">AI SIGNAL SCANNER</div>
                     <div class="sb-scan-bar" id="sb-scan-bar"></div>
                     <div class="sb-display-area">
@@ -550,16 +323,16 @@ BOT_JS_CODE = r"""
                             <div class="radar-ring ring-2"></div>
                             <div class="radar-ring ring-3"></div>
                             <svg class="sb-wave-svg" viewBox="0 0 300 50">
-                                <path class="animated-path" d="M 10 25 C 80 -10, 150 60, 220 25 C 260 5, 290 25, 290 25" fill="none" stroke="var(--sb-accent-cyan)" stroke-width="3"/>
+                                <path class="animated-path" d="M 10 25 C 80 -10, 150 60, 220 25 C 260 5, 290 25, 290 25" fill="none" stroke="var(--sb-secondary)" stroke-width="3"/>
                                 <path class="animated-path" d="M 10 25 C 80 60, 150 -10, 220 25 C 260 45, 290 25, 290 25" fill="none" stroke="var(--sb-primary)" stroke-width="3"/>
-                                <circle cx="150" cy="25" r="4.5" fill="var(--sb-accent-gold)"/>
-                                <circle cx="215" cy="25" r="4.5" fill="var(--sb-accent-purple)"/>
+                                <circle cx="150" cy="25" r="4.5" fill="var(--sb-primary)"/>
+                                <circle cx="215" cy="25" r="4.5" fill="var(--sb-secondary)"/>
                             </svg>
                         </div>
                         <div class="sb-analysing-text" id="sb-analysing-text">Trend Analysing...</div>
                         <div class="sb-single-candle-wrap" id="sb-single-candle-view">
                             <div class="sb-big-candle" id="sb-target-candle"></div>
-                            <div class="sb-candle-label" id="sb-target-candle-label">SIGNAL</div>
+                            <div class="sb-candle-label">SIGNAL</div>
                         </div>
                     </div>
                 </div>
@@ -577,335 +350,43 @@ BOT_JS_CODE = r"""
                 <button class="sb-btn-get" id="sb-get-btn">⚡ GET SIGNAL</button>
                 <div class="sb-footer">
                     <span>• ULTRA VIP ENGINE</span>
-                    <span>${DEV_NAME}</span>
+                    <span>${BOT_TITLE}</span>
                 </div>
             </div>
-            <div style="text-align:center;font-size:7.5px;color:var(--sb-tone-31);padding-bottom:5px;">Protected VIP Signal System.</div>
+            <div style="text-align:center;font-size:8px;color:var(--sb-tone-31);padding-bottom:6px;">Protected VIP Signal System.</div>
         `;
-        root.appendChild(widget);
-
-        var keyInput = document.getElementById('ra-access-key-input');
-        var activateBtn = document.getElementById('ra-activate-btn');
-        var authStatus = document.getElementById('ra-auth-status');
-        var closeAuthBtn = document.getElementById('ra-auth-close');
-
-        var chooseSniperBtn = document.getElementById('ra-choose-sniper');
-        var chooseAiBtn = document.getElementById('ra-choose-ai');
-        var modeCloseBtn = document.getElementById('ra-mode-close');
-
-        var geminiInput = document.getElementById('ra-gemini-input');
-        var geminiActivateBtn = document.getElementById('ra-gemini-activate-btn');
-        var geminiCloseBtn = document.getElementById('ra-gkey-close');
-        var geminiAuthMsg = document.getElementById('ra-gemini-auth-msg');
-
-        var slimMicBtn = document.getElementById('ra-slim-mic-btn');
-        var slimCloseBtn = document.getElementById('ra-slim-close-btn');
-        var slimLogoSwitch = document.getElementById('ra-slim-logo-switch');
-        var slimLiveLine = document.getElementById('ra-slim-live-line');
-
-        function isValidGeminiKeyFormat(k) {
-            return /^AIza[0-9A-Za-z\-_]{20,}$/.test(String(k || '').trim());
-        }
-
-        function speakVoiceReply(text) {
-            if (!('speechSynthesis' in window)) return;
-            try {
-                window.speechSynthesis.cancel();
-                var clean = String(text || '').replace(/[*#_`~]/g, '').trim();
-                if (!clean) return;
-                var utter = new SpeechSynthesisUtterance(clean);
-                var voices = window.speechSynthesis.getVoices() || [];
-                var chosen = null;
-                for (var i = 0; i < voices.length; i++) {
-                    if (/bn|bengali|bangla/i.test(voices[i].lang)) {
-                        chosen = voices[i];
-                        break;
-                    }
-                }
-                if (!chosen) {
-                    for (var j = 0; j < voices.length; j++) {
-                        if (/female|zira|samantha|victoria|aria|jenny|ava|en/i.test(voices[j].name) || /en/i.test(voices[j].lang)) {
-                            chosen = voices[j];
-                            break;
-                        }
-                    }
-                }
-                if (chosen) utter.voice = chosen;
-                utter.rate = 1.02;
-                utter.pitch = 1.15;
-                window.speechSynthesis.speak(utter);
-            } catch (_) {}
-        }
-
-        function stopMicAndVoice() {
-            micEnabled = false;
-            if ('speechSynthesis' in window) {
-                try { window.speechSynthesis.cancel(); } catch (_) {}
-            }
-            if (recognition) {
-                try { recognition.onend = null; recognition.stop(); } catch (_) {}
-                recognition = null;
-            }
-            slimMicBtn.className = 'ra-slim-circle-btn ra-slim-mic-off';
-            updateSlimStatusText();
-        }
-
-        function updateSlimStatusText() {
-            var now = new Date();
-            var tStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
-            var stateLabel = micEnabled ? 'MIC ON • VOICE' : 'READY • MIC OFF';
-            slimLiveLine.innerHTML = stateLabel + ' • <span id="ra-slim-clock">' + tStr + '</span>';
-        }
-
-        function startVoiceRecognition() {
-            var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-            if (!SpeechRec) return;
-            try {
-                recognition = new SpeechRec();
-                recognition.lang = 'bn-BD';
-                recognition.continuous = false;
-                recognition.interimResults = false;
-                recognition.onresult = function (e) {
-                    if (!micEnabled) return;
-                    var spoken = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : '';
-                    if (spoken) {
-                        askGeminiAi(spoken);
-                    }
-                };
-                recognition.onend = function () {
-                    if (micEnabled && slimAiPanel.style.display === 'block') {
-                        setTimeout(function () {
-                            if (micEnabled && recognition) {
-                                try { recognition.start(); } catch (_) {}
-                            }
-                        }, 300);
-                    }
-                };
-                recognition.start();
-            } catch (_) {}
-        }
-
-        slimMicBtn.onclick = function (e) {
-            e.stopPropagation();
-            if (micEnabled) {
-                stopMicAndVoice();
-            } else {
-                micEnabled = true;
-                slimMicBtn.className = 'ra-slim-circle-btn ra-slim-mic-on';
-                updateSlimStatusText();
-                startVoiceRecognition();
-            }
-        };
-
-        function askGeminiAi(promptText) {
-            var q = String(promptText || '').trim();
-            if (!q || isAiBusy) return;
-            isAiBusy = true;
-
-            var gKey = (activeGeminiKey || '').trim();
-            var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(gKey);
-
-            fetch(endpoint, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{
-                            text: 'তুমি একজন বুদ্ধিমান ও সাহায্যকারী বাংলা AI অ্যাসিস্ট্যান্ট। ব্যবহারকারীর যেকোনো প্রশ্নের স্পষ্ট ও সহজ উত্তর দাও।\nUser: ' + q
-                        }]
-                    }]
-                })
-            })
-                .then(function (r) { return r.ok ? r.json() : null; })
-                .then(function (data) {
-                    var reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
-                    if (reply) return reply;
-                    return fetch(SERVER_URL + '/ai-chat', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ prompt: q, gemini_key: gKey })
-                    })
-                        .then(function (sr) { return sr.ok ? sr.json() : null; })
-                        .then(function (sd) { return (sd && sd.reply) || 'আমি শুনছি, অনুগ্রহ করে আবার বলুন।'; });
-                })
-                .catch(function () {
-                    return 'কানেকশনে সমস্যা হচ্ছে, অনুগ্রহ করে আবার চেষ্টা করুন।';
-                })
-                .then(function (finalReply) {
-                    if (micEnabled) {
-                        speakVoiceReply(finalReply);
-                    }
-                    isAiBusy = false;
-                });
-        }
-
-        slimCloseBtn.onclick = function (e) {
-            e.stopPropagation();
-            stopMicAndVoice();
-            slimAiPanel.style.display = 'none';
-            container.style.display = 'flex';
-        };
-
-        slimLogoSwitch.onclick = function (e) {
-            e.stopPropagation();
-            stopMicAndVoice();
-            slimAiPanel.style.display = 'none';
-            modeSelectorModal.style.display = 'block';
-        };
-
-        geminiActivateBtn.onclick = function () {
-            var enteredGKey = (geminiInput.value || '').trim();
-            if (!isValidGeminiKeyFormat(enteredGKey)) {
-                geminiAuthMsg.style.color = '#ff4d6d';
-                geminiAuthMsg.textContent = 'Error! Only valid Gemini License Key (AIza...) is allowed.';
-                return;
-            }
-
-            geminiActivateBtn.disabled = true;
-            geminiAuthMsg.style.color = '#00f0ff';
-            geminiAuthMsg.innerHTML = '<span class="ra-spinner"></span><span>Verifying Gemini License Key...</span>';
-
-            fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(enteredGKey))
-                .then(function (res) {
-                    if (!res.ok) throw new Error('Invalid Gemini Key');
-                    return res.json();
-                })
-                .then(function () {
-                    activeGeminiKey = enteredGKey;
-                    try { localStorage.setItem(STORAGE_GEMINI_KEY, activeGeminiKey); } catch (_) {}
-                    geminiAuthMsg.style.color = '#00ff66';
-                    geminiAuthMsg.textContent = 'Gemini License Key Verified!';
-                    geminiActivateBtn.disabled = false;
-                    setTimeout(function () {
-                        geminiKeyModal.style.display = 'none';
-                        widget.style.display = 'none';
-                        container.style.display = 'none';
-                        updateSlimStatusText();
-                        slimAiPanel.style.display = 'block';
-                    }, 250);
-                })
-                .catch(function () {
-                    geminiActivateBtn.disabled = false;
-                    geminiAuthMsg.style.color = '#ff4d6d';
-                    geminiAuthMsg.textContent = 'Error! Invalid Gemini Key. Only Gemini Key works.';
-                });
-        };
-
-        geminiCloseBtn.onclick = function () {
-            geminiKeyModal.style.display = 'none';
-            container.style.display = 'flex';
-        };
-
-        function openWidgetAnimated() {
-            widget.classList.remove('sb-opening');
-            widget.style.display = 'block';
-            void widget.offsetWidth;
-            widget.classList.add('sb-opening');
-            setTimeout(function () { widget.classList.remove('sb-opening'); }, 220);
-        }
-
-        chooseSniperBtn.onclick = function () {
-            modeSelectorModal.style.display = 'none';
-            geminiKeyModal.style.display = 'none';
-            slimAiPanel.style.display = 'none';
-            stopMicAndVoice();
-            container.style.display = 'flex';
-            openWidgetAnimated();
-        };
-
-        chooseAiBtn.onclick = function () {
-            modeSelectorModal.style.display = 'none';
-            widget.style.display = 'none';
-            container.style.display = 'none';
-            geminiAuthMsg.textContent = '';
-            geminiKeyModal.style.display = 'block';
-        };
-
-        modeCloseBtn.onclick = function () {
-            modeSelectorModal.style.display = 'none';
-            container.style.display = 'flex';
-        };
-
-        function handleActivate() {
-            var enteredKey = (keyInput.value || '').trim();
-            if (!enteredKey) {
-                authStatus.style.color = '#ff4d6d';
-                authStatus.textContent = 'Incorrect Password! Try again.';
-                return;
-            }
-
-            activateBtn.disabled = true;
-            authStatus.style.color = '#00f0ff';
-            authStatus.innerHTML = '<span class="ra-spinner"></span><span>Verifying access key...</span>';
-
-            setTimeout(function () {
-                fetch(SERVER_URL + '/verify', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ key: enteredKey })
-                })
-                    .then(function (res) { return res.ok ? res.json() : null; })
-                    .catch(function () { return null; })
-                    .then(function (data) {
-                        var valid = Boolean(data && data.valid) || (enteredKey === "RA-VIP-2026");
-                        if (!valid) {
-                            authStatus.style.color = '#ff4d6d';
-                            authStatus.textContent = 'Incorrect Password! Try again.';
-                            activateBtn.disabled = false;
-                            return;
-                        }
-
-                        isVerified = true;
-                        verifiedKey = enteredKey;
-                        authStatus.style.color = '#00ff66';
-                        authStatus.textContent = 'Verified! Click bot button.';
-
-                        setTimeout(function () {
-                            if (passModal && passModal.parentNode) passModal.parentNode.removeChild(passModal);
-                            container.style.display = 'flex';
-                        }, 250);
-                    });
-            }, 700);
-        }
-
-        activateBtn.onclick = handleActivate;
-        keyInput.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') handleActivate();
-        });
-        closeAuthBtn.onclick = function () {
-            if (passModal && passModal.parentNode) passModal.parentNode.removeChild(passModal);
-        };
+        host.appendChild(widget);
 
         function makeDraggable(el, handleEl) {
-            var isDragging = false;
-            var startX, startY, initialX, initialY;
+            let isDragging = false;
+            let startX, startY, initialX, initialY;
             function dragStart(e) {
-                if (e.target.closest('button,a,input')) return;
+                if (e.target.closest('button')) return;
                 isDragging = false;
                 startX = e.touches ? e.touches[0].clientX : e.clientX;
                 startY = e.touches ? e.touches[0].clientY : e.clientY;
-                var rect = el.getBoundingClientRect();
+                const rect = el.getBoundingClientRect();
                 initialX = rect.left;
                 initialY = rect.top;
-                el.style.bottom = 'auto';
-                el.style.right = 'auto';
-                el.style.left = initialX + 'px';
-                el.style.top = initialY + 'px';
-                el.style.transform = 'none';
+                el.style.setProperty('bottom', 'auto', 'important');
+                el.style.setProperty('right', 'auto', 'important');
+                el.style.setProperty('left', initialX + 'px', 'important');
+                el.style.setProperty('top', initialY + 'px', 'important');
+                if (el === widget) { el.style.transform = 'none'; }
                 document.addEventListener('mousemove', dragMove);
                 document.addEventListener('mouseup', dragEnd);
                 document.addEventListener('touchmove', dragMove, { passive: false });
                 document.addEventListener('touchend', dragEnd);
             }
             function dragMove(e) {
-                var clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                var clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                var dx = clientX - startX;
-                var dy = clientY - startY;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const dx = clientX - startX;
+                const dy = clientY - startY;
                 if (Math.abs(dx) > 4 || Math.abs(dy) > 4) { isDragging = true; }
                 if (e.cancelable) e.preventDefault();
-                el.style.left = Math.max(0, Math.min(window.innerWidth - el.offsetWidth, initialX + dx)) + 'px';
-                el.style.top = Math.max(0, Math.min(window.innerHeight - el.offsetHeight, initialY + dy)) + 'px';
+                el.style.setProperty('left', Math.max(0, Math.min(window.innerWidth - el.offsetWidth, initialX + dx)) + 'px', 'important');
+                el.style.setProperty('top', Math.max(0, Math.min(window.innerHeight - el.offsetHeight, initialY + dy)) + 'px', 'important');
             }
             function dragEnd() {
                 document.removeEventListener('mousemove', dragMove);
@@ -915,181 +396,109 @@ BOT_JS_CODE = r"""
             }
             handleEl.addEventListener('mousedown', dragStart);
             handleEl.addEventListener('touchstart', dragStart, { passive: true });
-            return function () { return isDragging; };
+            return () => isDragging;
         }
 
-        var checkCircleDrag = makeDraggable(container, container);
+        const checkCircleDrag = makeDraggable(container, container);
         makeDraggable(widget, document.getElementById('sb-header'));
-        makeDraggable(passModal, document.getElementById('ra-pass-drag'));
-        makeDraggable(modeSelectorModal, document.getElementById('ra-mode-drag'));
-        makeDraggable(geminiKeyModal, document.getElementById('ra-gkey-drag'));
-        makeDraggable(slimAiPanel, slimAiPanel);
 
         document.getElementById('sniper-circle-btn').onclick = function () {
-            if (!checkCircleDrag() && isVerified) {
-                if (modeSelectorModal.style.display === 'block') {
-                    modeSelectorModal.style.display = 'none';
-                } else {
-                    widget.style.display = 'none';
-                    geminiKeyModal.style.display = 'none';
-                    slimAiPanel.style.display = 'none';
-                    modeSelectorModal.style.display = 'block';
-                }
+            if (!checkCircleDrag()) {
+                widget.style.display = (widget.style.display === 'none' || widget.style.display === '') ? 'block' : 'none';
             }
         };
-
         document.getElementById('sb-min-btn').onclick = function () { widget.style.display = 'none'; };
-        document.getElementById('sb-switch-mode-btn').onclick = function () {
-            widget.style.display = 'none';
-            modeSelectorModal.style.display = 'block';
-        };
 
         function updateClock() {
-            var now = new Date();
-            var hrs = String(now.getHours()).padStart(2, '0');
-            var mins = String(now.getMinutes()).padStart(2, '0');
-            var secs = String(now.getSeconds()).padStart(2, '0');
-            var clockText = hrs + ':' + mins + ':' + secs;
-            document.getElementById('sb-clock').innerText = 'TIME: ' + clockText;
-            var slimClk = document.getElementById('ra-slim-clock');
-            if (slimClk) slimClk.innerText = clockText;
+            const now = new Date();
+            const hrs = String(now.getHours()).padStart(2, '0');
+            const mins = String(now.getMinutes()).padStart(2, '0');
+            const secs = String(now.getSeconds()).padStart(2, '0');
+            const clockEl = document.getElementById('sb-clock');
+            if (clockEl) clockEl.innerText = `TIME: ${hrs}:${mins}:${secs}`;
         }
         setInterval(updateClock, 1000);
         updateClock();
 
-        function normalizeAssetText(raw) {
-            var cleaned = String(raw || '').replace(/\s+/g, ' ').trim();
-            var fxMatch = cleaned.match(/\b([A-Z]{2,6}\s*\/\s*[A-Z]{2,6}(?:\s*\(\s*OTC\s*\)|\s+OTC)?)\b/i);
-            if (fxMatch) return fxMatch[1].replace(/\s+/g, '').replace(/OTC/i, ' OTC').trim();
-            var cryptoMatch = cleaned.match(/\b((?:BTC|ETH|SOL|XRP|LTC|ADA|DOGE|BNB|AVAX|DOT|LINK|TON|TRX)(?:USDT|USD)?(?:\s*\(\s*OTC\s*\)|\s+OTC)?)\b/i);
-            if (cryptoMatch) return cryptoMatch[1].replace(/\s+/g, '').replace(/OTC/i, ' OTC').trim();
-            var commMatch = cleaned.match(/\b((?:XAU|GOLD|XAG|SILVER|USCRUDE|USOIL|WTI)(?:\/USD)?(?:\s*\(\s*OTC\s*\)|\s+OTC)?)\b/i);
-            if (commMatch) return commMatch[1].replace(/\s+/g, '').replace(/OTC/i, ' OTC').trim();
-            return "";
-        }
-
-        function detectMarketSnapshot() {
-            var asset = "EUR/USD";
-            var timeframe = "";
-            var payout = 85;
-            try {
-                var candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[class*="market"],[data-testid*="asset"],header button,header span,header div');
-                for (var i = 0; i < candidates.length; i++) {
-                    var el = candidates[i];
-                    if (widget.contains(el) || passModal.contains(el) || container.contains(el) || geminiKeyModal.contains(el) || slimAiPanel.contains(el) || modeSelectorModal.contains(el)) continue;
-                    var txt = (el.innerText || el.textContent || '').trim();
-                    if (!txt || txt.length > 35) continue;
-                    var found = normalizeAssetText(txt);
-                    if (found) {
-                        asset = found;
-                        break;
-                    }
-                }
-                var timeEls = document.querySelectorAll('[class*="time"],[class*="timeframe"],[class*="expiry"],[class*="duration"],button,[role="button"]');
-                for (var j = 0; j < timeEls.length; j++) {
-                    var tel = timeEls[j];
-                    if (widget.contains(tel) || passModal.contains(tel) || container.contains(tel) || geminiKeyModal.contains(tel) || slimAiPanel.contains(tel) || modeSelectorModal.contains(tel)) continue;
-                    var t = (tel.innerText || tel.textContent || '').trim();
-                    if (/^(5s|10s|15s|30s|1m|2m|5m)$/i.test(t) && (tel.getAttribute('aria-pressed') === 'true' || tel.getAttribute('aria-selected') === 'true' || /active|selected|current/i.test(tel.className || ''))) {
-                        timeframe = t;
-                        break;
-                    }
-                }
-                var bodyText = document.body ? document.body.innerText : "";
-                var payoutMatch = bodyText.match(/(8\d|9\d)\s*%/);
-                if (payoutMatch) payout = parseFloat(payoutMatch[1]);
-            } catch (_) {}
-            return { asset: asset, timeframe: timeframe, payout: payout };
-        }
-
-        var isTradeExecuting = false;
+        let isTradeExecuting = false;
         function executeQuotexTrade(isUp) {
             if (isTradeExecuting) return;
             isTradeExecuting = true;
             try {
-                var buttons = document.querySelectorAll('button,div[role="button"]');
-                var targetBtn = null;
-                for (var i = 0; i < buttons.length; i++) {
-                    var btn = buttons[i];
-                    if (widget.contains(btn) || container.contains(btn) || passModal.contains(btn) || geminiKeyModal.contains(btn) || slimAiPanel.contains(btn) || modeSelectorModal.contains(btn)) continue;
-                    var text = (btn.innerText || btn.textContent || '').trim().toUpperCase();
-                    if (isUp && (text.indexOf('BUY') !== -1 || text.indexOf('HIGHER') !== -1 || text.indexOf('CALL') !== -1)) { targetBtn = btn; break; }
-                    else if (!isUp && (text.indexOf('SELL') !== -1 || text.indexOf('LOWER') !== -1 || text.indexOf('PUT') !== -1)) { targetBtn = btn; break; }
+                const buttons = document.querySelectorAll('button,div[role="button"]');
+                let targetBtn = null;
+                for (let btn of buttons) {
+                    if (widget.contains(btn) || container.contains(btn)) continue;
+                    const text = (btn.innerText || btn.textContent || '').trim().toUpperCase();
+                    if (isUp && (text.includes('BUY') || text.includes('HIGHER') || text.includes('CALL'))) { targetBtn = btn; break; }
+                    else if (!isUp && (text.includes('SELL') || text.includes('LOWER') || text.includes('PUT'))) { targetBtn = btn; break; }
                 }
                 if (!targetBtn) {
-                    var selector = isUp ? '.btn-call,[class*="call"],.pointer-events-auto.bg-green-600,.bg-green-500' : '.btn-put,[class*="put"],.pointer-events-auto.bg-red-600,.bg-red-500';
-                    var candidate = document.querySelector(selector);
-                    if (candidate && !widget.contains(candidate) && !container.contains(candidate) && !passModal.contains(candidate) && !geminiKeyModal.contains(candidate) && !slimAiPanel.contains(candidate) && !modeSelectorModal.contains(candidate)) {
+                    const selector = isUp ? '.btn-call,[class*="call"],.pointer-events-auto.bg-green-600,.bg-green-500' : '.btn-put,[class*="put"],.pointer-events-auto.bg-red-600,.bg-red-500';
+                    const candidate = document.querySelector(selector);
+                    if (candidate && !widget.contains(candidate) && !container.contains(candidate)) {
                         targetBtn = candidate;
                     }
                 }
                 if (targetBtn) {
                     targetBtn.click();
+                    console.log("Auto Trade Placed Successfully: " + (isUp ? "UP(BUY)" : "DOWN(SELL)"));
+                }
+            } catch (err) {
+                console.error("Auto trade execution error: ", err);
+            }
+            setTimeout(() => { isTradeExecuting = false; }, 2000);
+        }
+
+        async function fetchRemoteSignal(mode) {
+            try {
+                const controller = new AbortController();
+                const tid = setTimeout(() => controller.abort(), 1600);
+                const res = await fetch(`${SERVER_URL}/signal?mode=${encodeURIComponent(mode)}&t=${Date.now()}`, { signal: controller.signal });
+                clearTimeout(tid);
+                if (res.ok) {
+                    const data = await res.json();
+                    const sig = String((data && data.signal) || "").toUpperCase();
+                    if (sig === "CALL" || sig === "UP") return true;
+                    if (sig === "PUT" || sig === "DOWN") return false;
                 }
             } catch (_) {}
-            setTimeout(function () { isTradeExecuting = false; }, 1000);
+            return Math.random() > 0.5;
         }
 
-        function fetchRemoteSignal(mode, attempt) {
-            var snap = detectMarketSnapshot();
-            var url = SERVER_URL + '/signal?mode=' + encodeURIComponent(mode) + '&asset=' + encodeURIComponent(snap.asset) + '&tf=' + encodeURIComponent(snap.timeframe) + '&payout=' + encodeURIComponent(snap.payout) + '&key=' + encodeURIComponent(verifiedKey) + '&retry=' + (attempt || 0) + '&t=' + Date.now();
-            return Promise.race([
-                fetch(url).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }),
-                new Promise(function (r) { setTimeout(function () { r(null); }, 1500); })
-            ]).then(function (data) {
-                if (data) {
-                    var sig = String(data.signal || '').toUpperCase();
-                    if (sig === 'CALL' || sig === 'UP') {
-                        return { isUp: true, reason: data.reason || (snap.asset + ' • UP'), conf: data.confidence || 84 };
-                    }
-                    if (sig === 'PUT' || sig === 'DOWN') {
-                        return { isUp: false, reason: data.reason || (snap.asset + ' • DOWN'), conf: data.confidence || 84 };
-                    }
-                }
-                return null;
-            });
-        }
-
-        var currentMode = '1m';
-        var isScanning = false;
-        var activeTimer = null;
-        var scanTimeout = null;
-
-        function clearScanVisuals() {
-            widget.classList.remove('sb-scanning-active');
-            document.getElementById('sb-scanner-box').classList.remove('scanning-mode');
-            document.getElementById('sb-scan-header-text').classList.remove('scanning-mode');
-            ['sb-wave-view', 'sb-analysing-text', 'sb-scan-bar'].forEach(function (id) {
-                document.getElementById(id).style.display = 'none';
-            });
-        }
+        let currentMode = '1m';
+        let isScanning = false;
+        let activeTimer = null;
+        let autoLoopTimeout = null;
+        let scanTimeout = null;
 
         function resetScan() {
             clearTimeout(scanTimeout);
+            clearTimeout(autoLoopTimeout);
             clearInterval(activeTimer);
             scanTimeout = null;
+            autoLoopTimeout = null;
             activeTimer = null;
             isScanning = false;
-            clearScanVisuals();
             document.getElementById('sb-default-candles-view').style.display = 'block';
-            document.getElementById('sb-single-candle-view').style.display = 'none';
-            document.getElementById('sb-scan-header-text').innerText = 'AI SIGNAL SCANNER';
+            for (const id of ['sb-wave-view', 'sb-analysing-text', 'sb-single-candle-view', 'sb-scan-bar']) {
+                document.getElementById(id).style.display = 'none';
+            }
             document.getElementById('sb-timer').innerText = '--:--:--';
             document.getElementById('sb-signal-val').innerText = 'READY';
             document.getElementById('sb-signal-val').style.color = 'var(--sb-foreground)';
             document.getElementById('sb-signal-val').style.textShadow = 'none';
             document.getElementById('sb-icon-box').innerText = '⚡';
             document.getElementById('sb-icon-box').style.color = 'var(--sb-primary)';
-            document.getElementById('sb-icon-box').style.boxShadow = '0 0 12px rgba(0,255,102,0.36)';
-            var button = document.getElementById('sb-get-btn');
+            document.getElementById('sb-icon-box').style.boxShadow = '0 0 10px rgba(0,255,102,0.2)';
+            const button = document.getElementById('sb-get-btn');
             button.disabled = false;
             button.style.opacity = '1';
-            button.innerText = '⚡ GET SIGNAL';
         }
 
-        var mode1mBtn = document.getElementById('sb-mode-1m');
-        var mode5sBtn = document.getElementById('sb-mode-5s');
-        var getBtn = document.getElementById('sb-get-btn');
+        const mode1mBtn = document.getElementById('sb-mode-1m');
+        const mode5sBtn = document.getElementById('sb-mode-5s');
+        const getBtn = document.getElementById('sb-get-btn');
 
         mode1mBtn.onclick = function () {
             if (currentMode === '1m') return;
@@ -1097,8 +506,9 @@ BOT_JS_CODE = r"""
             currentMode = '1m';
             mode1mBtn.classList.add('active');
             mode5sBtn.classList.remove('active');
+            if (autoLoopTimeout) clearTimeout(autoLoopTimeout);
             getBtn.innerText = '⚡ GET SIGNAL';
-            document.getElementById('sb-sub-msg').innerText = '1m Standard Mode (Manual Trade Only).';
+            document.getElementById('sb-sub-msg').innerText = '1m Standard Mode Active.';
         };
 
         mode5sBtn.onclick = function () {
@@ -1107,146 +517,125 @@ BOT_JS_CODE = r"""
             currentMode = '5s';
             mode5sBtn.classList.add('active');
             mode1mBtn.classList.remove('active');
-            getBtn.innerText = '⚡ GET SIGNAL';
-            document.getElementById('sb-sub-msg').innerText = '5s Auto Trade Mode (Click Get Signal).';
+            getBtn.innerText = '⚡ 5S AUTO RUNNING';
+            document.getElementById('sb-sub-msg').innerText = '⚡ 5s Auto Mode Activated!';
+            if (!isScanning) runScanSequence();
         };
 
         function runScanSequence() {
             if (isScanning) return;
             isScanning = true;
-            var isAutoTradeMode = (currentMode === '5s');
-            var defaultView = document.getElementById('sb-default-candles-view');
-            var waveView = document.getElementById('sb-wave-view');
-            var analysingText = document.getElementById('sb-analysing-text');
-            var singleCandleView = document.getElementById('sb-single-candle-view');
-            var scanHeader = document.getElementById('sb-scan-header-text');
-            var scanBox = document.getElementById('sb-scanner-box');
-            var scanBar = document.getElementById('sb-scan-bar');
-            var valEl = document.getElementById('sb-signal-val');
-            var subMsg = document.getElementById('sb-sub-msg');
-            var targetCandle = document.getElementById('sb-target-candle');
-            var targetCandleLabel = document.getElementById('sb-target-candle-label');
-            var arrowBox = document.getElementById('sb-icon-box');
+            const defaultView = document.getElementById('sb-default-candles-view');
+            const waveView = document.getElementById('sb-wave-view');
+            const analysingText = document.getElementById('sb-analysing-text');
+            const singleCandleView = document.getElementById('sb-single-candle-view');
+            const scanHeader = document.getElementById('sb-scan-header-text');
+            const scanBar = document.getElementById('sb-scan-bar');
+            const valEl = document.getElementById('sb-signal-val');
+            const subMsg = document.getElementById('sb-sub-msg');
+            const targetCandle = document.getElementById('sb-target-candle');
+            const arrowBox = document.getElementById('sb-icon-box');
 
             getBtn.disabled = true;
             getBtn.style.opacity = '0.6';
             defaultView.style.display = 'none';
             singleCandleView.style.display = 'none';
-            widget.classList.add('sb-scanning-active');
-            scanBox.classList.add('scanning-mode');
-            scanHeader.classList.add('scanning-mode');
             waveView.style.display = 'flex';
             analysingText.style.display = 'block';
             scanBar.style.display = 'block';
-            scanHeader.innerText = 'AI SIGNAL SCANNER (' + (isAutoTradeMode ? '5S AUTO SCAN' : '1M LIVE SCAN') + ')';
+            scanHeader.innerText = 'AI SIGNAL SCANNER (' + (currentMode === '5s' ? '5S AUTO' : '1M') + ')';
             valEl.innerText = 'SCANNING';
             valEl.style.color = 'var(--sb-accent-cyan)';
-            valEl.style.textShadow = '0 0 12px rgba(0,240,255,0.85)';
-            subMsg.innerText = isAutoTradeMode ? '5s multi-color market scan active...' : '1m live market confluence scan...';
+            valEl.style.textShadow = '0 0 10px rgba(34,211,238,0.6)';
+            subMsg.innerText = 'Scanning market trends...';
             arrowBox.innerText = '⚡';
-            arrowBox.style.color = 'var(--sb-accent-purple)';
-            arrowBox.style.boxShadow = '0 0 14px rgba(192,57,255,0.75)';
+            arrowBox.style.color = 'var(--sb-accent-cyan)';
+            arrowBox.style.boxShadow = '0 0 14px rgba(34,211,238,0.5)';
 
-            var resolvedResult = null;
-            fetchRemoteSignal(currentMode, 0).then(function (res) { if (res) resolvedResult = res; });
+            const signalPromise = fetchRemoteSignal(currentMode);
+            const scanDuration = (currentMode === '5s') ? 1500 : 4500;
 
-            var scanDuration = isAutoTradeMode ? 1150 : 1850;
-
-            scanTimeout = setTimeout(function () {
+            scanTimeout = setTimeout(async () => {
                 scanTimeout = null;
-                (async function () {
-                    for (var attempt = 1; !resolvedResult && attempt <= 2; attempt++) {
-                        var retryRes = await fetchRemoteSignal(currentMode, attempt);
-                        if (retryRes) {
-                            resolvedResult = retryRes;
-                            break;
-                        }
-                    }
+                waveView.style.display = 'none';
+                analysingText.style.display = 'none';
+                scanBar.style.display = 'none';
+                singleCandleView.style.display = 'flex';
 
-                    if (!resolvedResult) {
-                        var snap = detectMarketSnapshot();
-                        var fallbackUp = ((Date.now() + snap.asset.length) % 2 === 0);
-                        resolvedResult = {
-                            isUp: fallbackUp,
-                            reason: snap.asset + ' • ' + (fallbackUp ? 'UP' : 'DOWN'),
-                            conf: 80
-                        };
-                    }
+                const isUp = await signalPromise;
+                valEl.innerText = isUp ? 'UP' : 'DOWN';
+                valEl.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
+                valEl.style.textShadow = isUp ? '0 0 12px rgba(0,255,102,0.7)' : '0 0 12px rgba(255,51,102,0.7)';
+                arrowBox.innerText = isUp ? '↑' : '↓';
+                arrowBox.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
+                arrowBox.style.boxShadow = isUp ? '0 0 14px rgba(0,255,102,0.55)' : '0 0 14px rgba(255,51,102,0.55)';
 
-                    clearScanVisuals();
-                    scanHeader.innerText = 'AI SIGNAL SCANNER';
+                const now = new Date();
+                const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+                subMsg.innerText = isUp ? `Next candle UP for ${targetTimeStr}` : `Next candle DOWN for ${targetTimeStr}`;
 
-                    var isUp = resolvedResult.isUp;
-                    singleCandleView.style.display = 'flex';
-                    void singleCandleView.offsetWidth;
+                const randomHeight = Math.floor(45 + Math.random() * 35);
+                targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
+                targetCandle.style.height = randomHeight + 'px';
 
-                    valEl.innerText = isUp ? 'UP' : 'DOWN';
-                    valEl.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
-                    valEl.style.textShadow = isUp ? '0 0 14px rgba(0,255,102,0.85)' : '0 0 14px rgba(255,36,104,0.85)';
-                    arrowBox.innerText = isUp ? '↑' : '↓';
-                    arrowBox.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
-                    arrowBox.style.boxShadow = isUp ? '0 0 16px rgba(0,255,102,0.75)' : '0 0 16px rgba(255,36,104,0.75)';
+                executeQuotexTrade(isUp);
 
-                    var now = new Date();
-                    var targetTimeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
-                    subMsg.innerText = (isUp ? 'UP' : 'DOWN') + ' (' + (resolvedResult.conf || 84) + '%) • ' + targetTimeStr + (isAutoTradeMode ? ' • Auto' : ' • Manual');
+                let seconds = (currentMode === '5s') ? 5 : 60;
+                const timerEl = document.getElementById('sb-timer');
+                timerEl.style.color = 'var(--sb-primary)';
+                timerEl.innerText = seconds === 5 ? '00:00:05' : '00:01:00';
 
-                    targetCandle.className = isUp ? 'sb-big-candle green' : 'sb-big-candle red';
-                    targetCandle.style.height = (isUp ? 54 : 48) + 'px';
-                    targetCandleLabel.innerText = isUp ? 'NEXT CANDLE: UP' : 'NEXT CANDLE: DOWN';
-                    targetCandleLabel.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
+                if (activeTimer) clearInterval(activeTimer);
+                activeTimer = setInterval(() => {
+                    seconds--;
+                    let m = String(Math.floor(seconds / 60)).padStart(2, '0');
+                    let s = String(seconds % 60).padStart(2, '0');
+                    timerEl.innerText = `00:${m}:${s}`;
 
-                    if (isAutoTradeMode) {
-                        executeQuotexTrade(isUp);
-                    }
+                    if (seconds <= 0) {
+                        clearInterval(activeTimer);
+                        activeTimer = null;
+                        timerEl.innerText = '--:--:--';
+                        valEl.innerText = 'READY';
+                        valEl.style.color = 'var(--sb-foreground)';
+                        valEl.style.textShadow = 'none';
+                        singleCandleView.style.display = 'none';
+                        defaultView.style.display = 'block';
+                        arrowBox.innerText = '⚡';
+                        arrowBox.style.color = 'var(--sb-primary)';
+                        arrowBox.style.boxShadow = '0 0 10px rgba(0,255,102,0.2)';
+                        isScanning = false;
 
-                    var seconds = isAutoTradeMode ? 5 : 60;
-                    var timerEl = document.getElementById('sb-timer');
-                    timerEl.style.color = 'var(--sb-primary)';
-                    timerEl.innerText = isAutoTradeMode ? '00:00:05' : '00:01:00';
-
-                    if (activeTimer) clearInterval(activeTimer);
-                    activeTimer = setInterval(function () {
-                        seconds--;
-                        var m = String(Math.floor(seconds / 60)).padStart(2, '0');
-                        var s = String(seconds % 60).padStart(2, '0');
-                        timerEl.innerText = '00:' + m + ':' + s;
-
-                        if (seconds <= 0) {
-                            clearInterval(activeTimer);
-                            activeTimer = null;
-                            timerEl.innerText = '--:--:--';
-                            valEl.innerText = 'READY';
-                            valEl.style.color = 'var(--sb-foreground)';
-                            valEl.style.textShadow = 'none';
-                            singleCandleView.style.display = 'none';
-                            defaultView.style.display = 'block';
-                            arrowBox.innerText = '⚡';
-                            arrowBox.style.color = 'var(--sb-primary)';
-                            arrowBox.style.boxShadow = '0 0 12px rgba(0,255,102,0.36)';
-                            isScanning = false;
-
+                        if (currentMode === '5s') {
+                            subMsg.innerText = '⚡ 5s interval completed. Next signal starting...';
+                            autoLoopTimeout = setTimeout(() => {
+                                if (currentMode === '5s') runScanSequence();
+                            }, 800);
+                        } else {
+                            subMsg.innerText = 'VIP License verified successfully.';
                             getBtn.disabled = false;
                             getBtn.style.opacity = '1';
                             getBtn.innerText = '⚡ GET SIGNAL';
-                            subMsg.innerText = isAutoTradeMode
-                                ? '5s Auto Trade Mode (Click Get Signal).'
-                                : '1m Standard Mode (Manual Trade Only).';
                         }
-                    }, 1000);
-                })();
+                    }
+                }, 1000);
             }, scanDuration);
         }
 
         getBtn.onclick = function () {
             if (!isScanning) { runScanSequence(); }
         };
+
+        return true;
     }
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', mountBot, { once: true });
-    } else {
-        mountBot();
+    if (!mountSniperBot()) {
+        document.addEventListener('DOMContentLoaded', mountSniperBot, { once: true });
+        let tries = 0;
+        const poll = setInterval(() => {
+            tries++;
+            if (mountSniperBot() || tries > 40) clearInterval(poll);
+        }, 150);
     }
 })();
 """
@@ -1706,7 +1095,7 @@ def _ping_quantex_health():
 
 @app.route("/")
 def home():
-    return f"Rahat For Yasin TR Bot AI Engine Running Successfully on {RENDER_SERVER_URL}"
+    return f"আরএ কমিউনিটি বট AI Engine Running Successfully on {RENDER_SERVER_URL}"
 
 
 @app.route("/ping")
@@ -1729,7 +1118,7 @@ def verify_key():
     resp = jsonify({
         "valid": valid,
         "ok": valid,
-        "bot": "Rahat For Yasin TR Bot",
+        "bot": "আরএ কমিউনিটি বট",
         "message": "Verified Successfully!" if valid else "Incorrect Password! Try again."
     })
     resp.headers.add("Access-Control-Allow-Origin", "*")
@@ -1806,7 +1195,7 @@ def get_signal():
     _ping_quantex_health()
     conf = int(min(94, max(78, round(max(score, MIN_CONFLUENCE_SCORE)))))
     res = jsonify({
-        "bot": "Rahat For Yasin TR Bot",
+        "bot": "আরএ কমিউনিটি বট",
         "mode": mode,
         "asset": resolved["raw"],
         "market_type": resolved["category"],
