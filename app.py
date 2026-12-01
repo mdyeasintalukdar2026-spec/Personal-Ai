@@ -92,181 +92,282 @@ BOT_JS_CODE = r"""
 (function () {
     const SERVER_URL = "https://personal-ai-m6sy.onrender.com";
     const BOT_TITLE = "আরএ কমিউনিটি বট";
+    const DEV_TAG = "RA COMMUNITY ENGINE";
     const LOGO_SRC = "https://sk-signal-scout.lovable.app/__l5e/assets-v1/9e7ff333-8877-4229-a41a-d775f83ca2ae/sk-owner-hd.png";
+    const GEMINI_KEY_STORAGE = "ra_community_gemini_key_v2";
 
-    function mountSniperBot() {
+    let geminiApiKey = "";
+    try { geminiApiKey = localStorage.getItem(GEMINI_KEY_STORAGE) || ""; } catch (_) {}
+
+    let micActive = false;
+    let speechRec = null;
+    let aiRequestBusy = false;
+
+    function mountBotSystem() {
         const host = document.body || document.documentElement;
         if (!host) return false;
 
-        if (document.getElementById('sniper-bot-widget') && document.getElementById('sniper-circle-container')) {
+        if (document.getElementById('sniper-circle-container') && document.getElementById('sniper-bot-widget')) {
             const c = document.getElementById('sniper-circle-container');
-            c.style.display = 'flex';
-            c.style.visibility = 'visible';
-            c.style.opacity = '1';
+            c.style.setProperty('display', 'flex', 'important');
+            c.style.setProperty('visibility', 'visible', 'important');
+            c.style.setProperty('opacity', '1', 'important');
             return true;
         }
 
-        ['sniper-bot-style', 'sniper-circle-container', 'sniper-bot-widget'].forEach((id) => {
-            const existing = document.getElementById(id);
-            if (existing && existing.parentNode) existing.parentNode.removeChild(existing);
+        [
+            'sniper-bot-style',
+            'sniper-circle-container',
+            'sniper-bot-widget',
+            'ra-mode-menu',
+            'ra-gemini-modal',
+            'ra-slim-mic-bar'
+        ].forEach((id) => {
+            const old = document.getElementById(id);
+            if (old && old.parentNode) old.parentNode.removeChild(old);
         });
 
         const style = document.createElement('style');
         style.id = 'sniper-bot-style';
         style.innerHTML = `
-            #sniper-bot-widget,#sniper-circle-container{
-                --sb-down: #ff3366;
-                --sb-tone-1: #0d131d;
-                --sb-background: #080d14;
-                --sb-tone-3: #1c2e42;
-                --sb-foreground: #fff;
-                --sb-surface: #0d141e;
-                --sb-tone-6: #172638;
-                --sb-tone-7: #7b8f9e;
-                --sb-tone-8: #141f2e;
-                --sb-tone-9: #22364c;
+            #sniper-bot-widget,#sniper-circle-container,#ra-mode-menu,#ra-gemini-modal,#ra-slim-mic-bar{
+                --sb-down: #ff2a6d;
+                --sb-tone-1: #0b1220;
+                --sb-background: #060b14;
+                --sb-tone-3: #223c5e;
+                --sb-foreground: #ffffff;
+                --sb-surface: #0b1628;
+                --sb-tone-6: #1a2f4d;
+                --sb-tone-8: #122036;
+                --sb-tone-9: #274469;
                 --sb-primary: #00ff66;
-                --sb-secondary: #60a5fa;
-                --sb-accent-purple: #a855f7;
-                --sb-accent-cyan: #22d3ee;
-                --sb-tone-11: #0b2216;
-                --sb-tone-12: #14482c;
-                --sb-tone-13: #0d1722;
-                --sb-tone-14: #1b2d42;
-                --sb-tone-15: #7b93a8;
-                --sb-tone-16: #0c2619;
-                --sb-tone-17: #04070b;
-                --sb-tone-18: #152230;
-                --sb-tone-19: #536778;
-                --sb-tone-20: #8a9ba8;
-                --sb-tone-21: #1a293b;
-                --sb-tone-22: #14202e;
-                --sb-tone-23: #23374c;
-                --sb-tone-24: #6a7d90;
-                --sb-tone-25: #55687a;
-                --sb-tone-26: #5c7285;
-                --sb-tone-27: #123d26;
-                --sb-tone-28: #0c2c1b;
-                --sb-tone-29: #185a38;
-                --sb-tone-30: #0f3521;
-                --sb-tone-31: #4a5c6d;
-                --sb-tone-32: #121c27;
+                --sb-secondary: #38bdf8;
+                --sb-accent-purple: #c039ff;
+                --sb-accent-cyan: #00f0ff;
+                --sb-accent-gold: #ffd000;
+                --sb-accent-pink: #ff4fd8;
+                --sb-tone-11: #0b2618;
+                --sb-tone-12: #165434;
+                --sb-tone-13: #0b1626;
+                --sb-tone-14: #1e3552;
+                --sb-tone-15: #8aa5bd;
+                --sb-tone-16: #0d2e1e;
+                --sb-tone-17: #040811;
+                --sb-tone-18: #192d47;
+                --sb-tone-20: #9eb3c7;
+                --sb-tone-21: #1d324d;
+                --sb-tone-22: #132238;
+                --sb-tone-23: #274263;
+                --sb-tone-24: #768da3;
+                --sb-tone-25: #60778c;
+                --sb-tone-27: #13442a;
+                --sb-tone-28: #0d301e;
+                --sb-tone-29: #1c6b42;
+                --sb-tone-31: #546b80;
+                --sb-tone-32: #142233;
                 --sb-up: var(--sb-primary);
             }
             @media(prefers-reduced-motion:reduce){
-                #sniper-circle-container #sniper-circle-btn,#sniper-bot-widget#sniper-bot-widget *{animation:none!important;}
+                #sniper-circle-container #sniper-circle-btn,#sniper-bot-widget#sniper-bot-widget *,#ra-mode-menu *,#ra-gemini-modal *,#ra-slim-mic-bar *{animation:none!important;}
+            }
+            @keyframes raHighColorRing{
+                0%{border-color: var(--sb-primary);box-shadow: 0 0 14px var(--sb-primary),0 0 28px rgba(0,255,102,0.85),0 0 46px rgba(0,240,255,0.55);}
+                25%{border-color: var(--sb-accent-cyan);box-shadow: 0 0 16px var(--sb-accent-cyan),0 0 32px rgba(0,240,255,0.9),0 0 52px rgba(192,57,255,0.6);}
+                50%{border-color: var(--sb-accent-purple);box-shadow: 0 0 16px var(--sb-accent-purple),0 0 32px rgba(192,57,255,0.9),0 0 52px rgba(255,42,109,0.55);}
+                75%{border-color: var(--sb-accent-gold);box-shadow: 0 0 16px var(--sb-accent-gold),0 0 32px rgba(255,208,0,0.85),0 0 52px rgba(0,255,102,0.6);}
+                100%{border-color: var(--sb-primary);box-shadow: 0 0 14px var(--sb-primary),0 0 28px rgba(0,255,102,0.85),0 0 46px rgba(0,240,255,0.55);}
             }
             @keyframes skBotPulseGlow{
-                0%{box-shadow: 0 0 10px var(--sb-primary),0 0 22px rgba(0,255,102,0.75),0 0 36px rgba(96,165,250,0.45);border-color: var(--sb-primary);transform: scale(1);}
-                33%{box-shadow: 0 0 18px var(--sb-accent-cyan),0 0 34px rgba(34,211,238,0.65),0 0 52px rgba(168,85,247,0.4);border-color: var(--sb-accent-cyan);transform: scale(1.06);}
-                66%{box-shadow: 0 0 20px var(--sb-primary),0 0 40px rgba(0,255,102,0.85),0 0 60px rgba(255,51,102,0.35);border-color: var(--sb-primary);transform: scale(1.09);}
-                100%{box-shadow: 0 0 10px var(--sb-primary),0 0 22px rgba(0,255,102,0.75),0 0 36px rgba(96,165,250,0.45);border-color: var(--sb-primary);transform: scale(1);}
+                0%{box-shadow: 0 0 12px var(--sb-primary),0 0 24px rgba(0,255,102,0.8),0 0 40px rgba(0,240,255,0.5);border-color: var(--sb-primary);transform: scale(1);}
+                33%{box-shadow: 0 0 18px var(--sb-accent-cyan),0 0 36px rgba(0,240,255,0.85),0 0 54px rgba(192,57,255,0.55);border-color: var(--sb-accent-cyan);transform: scale(1.06);}
+                66%{box-shadow: 0 0 22px var(--sb-accent-purple),0 0 42px rgba(192,57,255,0.85),0 0 60px rgba(0,255,102,0.5);border-color: var(--sb-accent-purple);transform: scale(1.08);}
+                100%{box-shadow: 0 0 12px var(--sb-primary),0 0 24px rgba(0,255,102,0.8),0 0 40px rgba(0,240,255,0.5);border-color: var(--sb-primary);transform: scale(1);}
             }
             @keyframes skBotPulseCandle{
                 0%,100%{opacity: 0.85;transform: scaleY(1);filter: hue-rotate(0deg);}
-                50%{opacity: 1;transform: scaleY(1.08);filter: hue-rotate(15deg);}
+                50%{opacity: 1;transform: scaleY(1.12);filter: hue-rotate(35deg);}
             }
             @keyframes skBotSmoothFloatChart{
-                0%{transform: translateX(-12px);}
-                50%{transform: translateX(12px);}
-                100%{transform: translateX(-12px);}
+                0%{transform: translateX(-14px);}
+                50%{transform: translateX(14px);}
+                100%{transform: translateX(-14px);}
             }
             @keyframes skBotInfinityWave{
-                0%{stroke-dashoffset: 180;filter: drop-shadow(0 0 4px var(--sb-primary));}
-                50%{filter: drop-shadow(0 0 9px var(--sb-secondary));}
-                100%{stroke-dashoffset: 0;filter: drop-shadow(0 0 4px var(--sb-primary));}
+                0%{stroke-dashoffset: 180;filter: drop-shadow(0 0 5px var(--sb-primary));}
+                50%{filter: drop-shadow(0 0 11px var(--sb-accent-cyan));}
+                100%{stroke-dashoffset: 0;filter: drop-shadow(0 0 5px var(--sb-accent-purple));}
             }
             @keyframes skBotScanBarMove{
-                0%{top: 0%;opacity: 0.35;filter: hue-rotate(0deg);}
-                50%{top: 85%;opacity: 1;filter: hue-rotate(45deg);}
-                100%{top: 0%;opacity: 0.35;filter: hue-rotate(0deg);}
+                0%{top: 0%;opacity: 0.45;filter: hue-rotate(0deg);}
+                50%{top: 86%;opacity: 1;filter: hue-rotate(110deg);}
+                100%{top: 0%;opacity: 0.45;filter: hue-rotate(220deg);}
             }
             @keyframes skBotRadarPulse{
-                0%{transform: scale(0.55);opacity: 0.9;border-color: rgba(0,255,102,0.65);}
-                50%{transform: scale(1.2);opacity: 0.25;border-color: rgba(96,165,250,0.65);}
-                100%{transform: scale(0.55);opacity: 0.9;border-color: rgba(0,255,102,0.65);}
+                0%{transform: scale(0.55);opacity: 0.95;border-color: rgba(0,255,102,0.8);}
+                50%{transform: scale(1.22);opacity: 0.3;border-color: rgba(0,240,255,0.85);}
+                100%{transform: scale(0.55);opacity: 0.95;border-color: rgba(192,57,255,0.8);}
             }
             @keyframes skBotNeonBorderShift{
-                0%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.22),inset 0 0 12px rgba(0,255,102,0.06);}
-                50%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 26px rgba(96,165,250,0.25),inset 0 0 14px rgba(168,85,247,0.08);}
-                100%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 22px rgba(0,255,102,0.22),inset 0 0 12px rgba(0,255,102,0.06);}
+                0%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.35),0 0 42px rgba(0,240,255,0.2);}
+                33%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 28px rgba(0,240,255,0.42),0 0 46px rgba(192,57,255,0.25);}
+                66%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 28px rgba(192,57,255,0.42),0 0 46px rgba(255,208,0,0.25);}
+                100%{box-shadow: 0 15px 35px rgba(0,0,0,0.92),0 0 24px rgba(0,255,102,0.35),0 0 42px rgba(0,240,255,0.2);}
             }
             @keyframes skBotTextColorCycle{
-                0%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.65);}
-                50%{color: var(--sb-accent-cyan);text-shadow: 0 0 12px rgba(34,211,238,0.65);}
-                100%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.65);}
+                0%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.75);}
+                33%{color: var(--sb-accent-cyan);text-shadow: 0 0 12px rgba(0,240,255,0.8);}
+                66%{color: var(--sb-accent-gold);text-shadow: 0 0 12px rgba(255,208,0,0.8);}
+                100%{color: var(--sb-primary);text-shadow: 0 0 10px rgba(0,255,102,0.75);}
             }
             @keyframes skBotGridPulse{
-                0%,100%{opacity: 0.85;}
+                0%,100%{opacity: 0.88;}
                 50%{opacity: 1;}
             }
+            @keyframes raPanelPopIn{
+                0%{opacity: 0;transform: translate(-50%, -50%) scale(0.9);}
+                100%{opacity: 1;transform: translate(-50%, -50%) scale(1);}
+            }
+
             #sniper-circle-container{position: fixed!important;bottom: 28px!important;right: 28px!important;z-index: 2147483647!important;display: flex!important;visibility: visible!important;opacity: 1!important;align-items: center;gap: 6px;user-select: none;cursor: grab;}
-            #sniper-circle-btn{width: 60px;height: 60px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #132236, var(--sb-tone-1));border: 2px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.2s infinite ease-in-out!important;overflow: hidden;cursor: pointer;}
-            #sniper-circle-btn img{width: 100%;height: 100%;object-fit: contain;border-radius: 50%;pointer-events: none;}
-            #sniper-bot-widget{display: none;position: fixed!important;top: 50%!important;left: 50%!important;transform: translate(-50%,-50%);width: min(360px,calc(100vw - 24px));max-height: calc(100dvh - 24px);background: linear-gradient(165deg, #0b1320 0%, var(--sb-background) 55%, #070e18 100%);border: 1px solid var(--sb-tone-3);border-radius: 14px;animation: skBotNeonBorderShift 4s infinite ease-in-out!important;font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 2147483647!important;overflow: hidden;box-sizing: border-box;}
-            #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0d1726 0%, var(--sb-surface) 50%, #111b2e 100%);padding: 10px 14px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
+            #sniper-circle-btn{width: 62px;height: 62px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #192e4d, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.1s infinite ease-in-out!important;overflow: hidden;cursor: pointer;}
+            #sniper-circle-btn img{width: 100%;height: 100%;object-fit: cover;border-radius: 50%;pointer-events: none;}
+
+            #ra-mode-menu,#ra-gemini-modal{
+                display: none;
+                position: fixed!important;
+                top: 50%!important;
+                left: 50%!important;
+                transform: translate(-50%, -50%);
+                width: min(330px, calc(100vw - 24px));
+                background: linear-gradient(165deg, #102038 0%, #070e1a 58%, #050912 100%);
+                border: 2px solid var(--sb-accent-cyan);
+                border-radius: 15px;
+                padding: 12px;
+                box-sizing: border-box;
+                font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+                color: var(--sb-foreground);
+                z-index: 2147483647!important;
+                animation: raPanelPopIn 0.2s ease-out forwards, raHighColorRing 3.4s infinite linear!important;
+            }
+            .ra-pop-head{display: flex;justify-content: space-between;align-items: center;margin-bottom: 10px;cursor: grab;}
+            .ra-pop-brand{display: flex;align-items: center;gap: 8px;min-width: 0;}
+            .ra-pop-avatar{width: 38px;height: 38px;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);overflow: hidden;flex-shrink: 0;box-shadow: 0 0 12px rgba(255,208,0,0.55);}
+            .ra-pop-avatar img{width: 100%;height: 100%;object-fit: cover;}
+            .ra-pop-title{font-size: 12px;font-weight: 800;background: linear-gradient(90deg, #ffffff 0%, #00ff66 50%, #00f0ff 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+            .ra-pop-sub{font-size: 8.5px;font-weight: 700;color: var(--sb-accent-cyan);letter-spacing: 0.5px;margin-top: 1px;}
+            .ra-pop-close{width: 24px;height: 24px;border-radius: 50%;border: 1px solid #2b496e;background: #102036;color: #ffffff;font-size: 12px;cursor: pointer;display: flex;align-items: center;justify-content: center;}
+            .ra-pop-close:hover{border-color: var(--sb-down);color: var(--sb-down);}
+
+            .ra-mode-choices{display: grid;grid-template-columns: 1fr 1fr;gap: 9px;}
+            .ra-choice-card{background: linear-gradient(145deg, #132845 0%, #081220 100%);border: 1.5px solid #294d7a;border-radius: 12px;padding: 12px 8px;text-align: center;cursor: pointer;transition: transform 0.16s,border-color 0.16s,box-shadow 0.16s;}
+            .ra-choice-card:hover{transform: translateY(-2px);border-color: var(--sb-primary);box-shadow: 0 0 16px rgba(0,255,102,0.4);}
+            .ra-choice-icon{font-size: 20px;margin-bottom: 5px;}
+            .ra-choice-title{font-size: 11px;font-weight: 800;color: #ffffff;}
+            .ra-choice-desc{font-size: 8px;color: #9cb8d1;margin-top: 2px;}
+
+            .ra-g-label{display: block;font-size: 9.5px;font-weight: 700;color: #d6e8fa;margin-bottom: 6px;}
+            .ra-g-input{width: 100%;box-sizing: border-box;padding: 9px 10px;border-radius: 9px;border: 1px solid #2d4e75;background: #0b1626;color: #ffffff;font-size: 10.5px;outline: none;margin-bottom: 9px;}
+            .ra-g-input:focus{border-color: var(--sb-primary);box-shadow: 0 0 12px rgba(0,255,102,0.35);}
+            .ra-g-btn{width: 100%;padding: 9px;border: none;border-radius: 9px;background: linear-gradient(90deg, #00ff66 0%, #00f0ff 55%, #c039ff 100%);color: #050b12;font-weight: 900;font-size: 11px;cursor: pointer;letter-spacing: 0.3px;}
+            .ra-g-msg{margin-top: 7px;min-height: 15px;font-size: 9.5px;font-weight: 700;text-align: center;}
+
+            #ra-slim-mic-bar{
+                display: none;
+                position: fixed!important;
+                top: 38%!important;
+                left: 50%!important;
+                transform: translate(-50%, -50%);
+                width: min(244px, calc(100vw - 28px));
+                background: linear-gradient(95deg, rgba(12, 48, 36, 0.96) 0%, rgba(11, 34, 54, 0.96) 52%, rgba(46, 17, 38, 0.96) 100%);
+                border: 2px solid var(--sb-primary);
+                border-radius: 999px;
+                padding: 5px 8px 5px 6px;
+                box-sizing: border-box;
+                font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+                color: var(--sb-foreground);
+                z-index: 2147483647!important;
+                cursor: grab;
+                user-select: none;
+                animation: raHighColorRing 3.2s infinite linear!important;
+            }
+            #ra-slim-mic-bar:active{cursor: grabbing;}
+            .ra-slim-inner{display: flex;align-items: center;justify-content: space-between;gap: 7px;}
+            .ra-slim-logo{width: 34px;height: 34px;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);overflow: hidden;flex-shrink: 0;}
+            .ra-slim-logo img{width: 100%;height: 100%;object-fit: cover;}
+            .ra-slim-info{flex: 1;min-width: 0;line-height: 1.15;}
+            .ra-slim-name{font-size: 9.2px;font-weight: 800;color: #ffffff;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+            .ra-slim-state{font-size: 7.4px;font-weight: 700;color: var(--sb-primary);font-family: monospace;margin-top: 1px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+            .ra-slim-sub{font-size: 6.5px;color: #bdd3e8;margin-top: 1px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+            .ra-slim-btns{display: flex;align-items: center;gap: 5px;flex-shrink: 0;}
+            .ra-circle-action{width: 27px;height: 27px;border-radius: 50%;border: 1px solid rgba(255,255,255,0.25);display: flex;align-items: center;justify-content: center;cursor: pointer;font-size: 11px;font-weight: 800;}
+            .ra-mic-off{background: rgba(16, 104, 70, 0.78);color: #00ff88;}
+            .ra-mic-on{background: linear-gradient(135deg, #00ff66, #00f0ff);color: #04100a;box-shadow: 0 0 14px rgba(0,255,102,0.9);}
+            .ra-bar-close{background: rgba(145, 32, 58, 0.85);color: #ff9eb5;}
+
+            #sniper-bot-widget{display: none;position: fixed!important;top: 50%!important;left: 50%!important;transform: translate(-50%,-50%);width: min(360px,calc(100vw - 24px));max-height: calc(100dvh - 24px);background: linear-gradient(165deg, #0d192c 0%, var(--sb-background) 55%, #070f1c 100%);border: 1.5px solid var(--sb-tone-3);border-radius: 14px;animation: skBotNeonBorderShift 3.6s infinite ease-in-out!important;font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 2147483647!important;overflow: hidden;box-sizing: border-box;}
+            #sniper-bot-widget .sb-header{background: linear-gradient(90deg, #0f1d33 0%, var(--sb-surface) 50%, #191838 100%);padding: 10px 14px;display: flex;justify-content: space-between;align-items: center;border-bottom: 1px solid var(--sb-tone-6);cursor: grab;}
             #sniper-bot-widget .sb-header:active{cursor: grabbing;}
             #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 8px;}
-            #sniper-bot-widget .sb-logo-icon{width: 44px;height: 44px;flex-shrink: 0;border-radius: 50%;border: 1px solid var(--sb-primary);box-shadow: 0 0 12px rgba(0,255,102,0.45);overflow: hidden;display: flex;align-items: center;justify-content: center;}
-            #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: contain;}
-            #sniper-bot-widget .sb-title{font-size: 12px;font-weight: 800;letter-spacing: 0.2px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 55%, #60a5fa 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
-            #sniper-bot-widget .sb-time{font-size: 9px;color: var(--sb-secondary);margin-top: 1px;font-family: monospace;}
+            #sniper-bot-widget .sb-logo-icon{width: 44px;height: 44px;flex-shrink: 0;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 14px rgba(255,208,0,0.55);overflow: hidden;display: flex;align-items: center;justify-content: center;}
+            #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: cover;}
+            #sniper-bot-widget .sb-title{font-size: 12px;font-weight: 800;letter-spacing: 0.2px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 45%, #00f0ff 80%, #ffd000 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+            #sniper-bot-widget .sb-time{font-size: 9px;color: var(--sb-accent-cyan);margin-top: 1px;font-family: monospace;}
             #sniper-bot-widget .sb-controls{display: flex;gap: 5px;}
             #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 24px;height: 24px;cursor: pointer;font-size: 12px;display: flex;align-items: center;justify-content: center;transition: all 0.2s;}
-            #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 8px rgba(0,255,102,0.35);}
+            #sniper-bot-widget .sb-controls button:hover{border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 8px rgba(0,255,102,0.45);}
             #sniper-bot-widget .sb-body{padding: 12px;}
             #sniper-bot-widget .sb-status-bar{display: flex;justify-content: space-between;align-items: center;font-size: 10px;margin-bottom: 10px;font-weight: bold;}
-            #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 3s infinite ease-in-out!important;}
+            #sniper-bot-widget .sb-online{color: var(--sb-primary);display: flex;align-items: center;gap: 4px;animation: skBotTextColorCycle 2.8s infinite ease-in-out!important;}
             #sniper-bot-widget .sb-online::before{content: '●';font-size: 9px;color: var(--sb-primary);text-shadow: 0 0 8px var(--sb-primary);}
-            #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, var(--sb-tone-11), #102a24);color: var(--sb-primary);border: 1px solid var(--sb-tone-12);box-shadow: 0 0 10px rgba(0,255,102,0.2);padding: 2px 8px;border-radius: 4px;font-size: 9px;}
+            #sniper-bot-widget .sb-verified{background: linear-gradient(135deg, var(--sb-tone-11), #162447);color: var(--sb-accent-gold);border: 1px solid rgba(255,208,0,0.6);box-shadow: 0 0 12px rgba(255,208,0,0.28);padding: 2px 8px;border-radius: 4px;font-size: 9px;}
             #sniper-bot-widget .sb-modes{display: flex;gap: 8px;margin-bottom: 10px;}
             #sniper-bot-widget .sb-mode-btn{flex: 1;background: var(--sb-tone-13);border: 1px solid var(--sb-tone-14);color: var(--sb-tone-15);padding: 8px;border-radius: 8px;font-size: 11px;font-weight: bold;text-align: center;cursor: pointer;transition: all 0.2s;}
-            #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-secondary);color: var(--sb-foreground);}
-            #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, var(--sb-tone-16), #0e2922);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 14px rgba(0,255,102,0.28),inset 0 0 8px rgba(0,255,102,0.12);}
-            #sniper-bot-widget .sb-scanner{background: radial-gradient(circle at 50% 40%, #091624 0%, var(--sb-tone-17) 75%);border: 1px solid var(--sb-tone-18);border-radius: 10px;padding: 12px 10px;text-align: center;margin-bottom: 10px;position: relative;height: 145px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.06) 1px,transparent 1px),linear-gradient(90deg,rgba(96,165,250,0.06) 1px,transparent 1px);background-size: 15px 15px;animation: skBotGridPulse 3.5s infinite ease-in-out!important;}
-            #sniper-bot-widget .sb-scanner-title{font-size: 9px;color: var(--sb-secondary);letter-spacing: 0.4px;text-align: left;font-weight: 700;}
+            #sniper-bot-widget .sb-mode-btn:hover{border-color: var(--sb-accent-cyan);color: var(--sb-foreground);}
+            #sniper-bot-widget .sb-mode-btn.active{background: linear-gradient(135deg, var(--sb-tone-16), #123254);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 16px rgba(0,255,102,0.38),inset 0 0 10px rgba(0,240,255,0.2);}
+            #sniper-bot-widget .sb-scanner{background: radial-gradient(circle at 50% 40%, #0d223d 0%, var(--sb-tone-17) 75%);border: 1px solid var(--sb-tone-18);border-radius: 10px;padding: 12px 10px;text-align: center;margin-bottom: 10px;position: relative;height: 145px;overflow: hidden;display: flex;flex-direction: column;justify-content: space-between;background-image: linear-gradient(rgba(0,255,102,0.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,0.08) 1px,transparent 1px);background-size: 15px 15px;animation: skBotGridPulse 3.5s infinite ease-in-out!important;}
+            #sniper-bot-widget .sb-scanner-title{font-size: 9px;color: var(--sb-accent-cyan);letter-spacing: 0.4px;text-align: left;font-weight: 700;}
             #sniper-bot-widget .sb-display-area{display: flex;flex-direction: column;align-items: center;justify-content: center;flex-grow: 1;position: relative;}
-            #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 16px;font-weight: bold;animation: skBotTextColorCycle 2.4s infinite ease-in-out!important;margin-bottom: 12px;}
+            #sniper-bot-widget .sb-next-candle{color: var(--sb-primary);font-size: 16px;font-weight: bold;animation: skBotTextColorCycle 2.2s infinite ease-in-out!important;margin-bottom: 12px;}
             #sniper-bot-widget .sb-chart{display: flex;justify-content: center;align-items: center;gap: 9px;animation: skBotSmoothFloatChart 3s infinite ease-in-out!important;}
             #sniper-bot-widget .sb-candle{width: 9px;border-radius: 2px;position: relative;}
             #sniper-bot-widget .sb-candle::before,.sb-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 2px;}
-            #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #4dff91, var(--sb-primary));box-shadow: 0 0 8px rgba(0,255,102,0.45);height: 42px;}
+            #sniper-bot-widget .sb-candle.green{background: linear-gradient(180deg, #66ffb0, var(--sb-primary));box-shadow: 0 0 10px rgba(0,255,102,0.6);height: 42px;}
             #sniper-bot-widget .sb-candle.green::before{top: -7px;height: 7px;background: var(--sb-primary);}
             #sniper-bot-widget .sb-candle.green::after{bottom: -7px;height: 7px;background: var(--sb-primary);}
-            #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff6b8b, var(--sb-down));box-shadow: 0 0 8px rgba(255,51,102,0.45);height: 36px;}
+            #sniper-bot-widget .sb-candle.red{background: linear-gradient(180deg, #ff759c, var(--sb-down));box-shadow: 0 0 10px rgba(255,42,109,0.6);height: 36px;}
             #sniper-bot-widget .sb-candle.red::before{top: -6px;height: 6px;background: var(--sb-down);}
             #sniper-bot-widget .sb-candle.red::after{bottom: -6px;height: 6px;background: var(--sb-down);}
-            #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #80ffaa, var(--sb-primary), var(--sb-accent-cyan));height: 58px;width: 13px;box-shadow: 0 0 16px var(--sb-primary),0 0 26px rgba(34,211,238,0.5);animation: skBotPulseCandle 1.5s infinite!important;}
+            #sniper-bot-widget .sb-candle.active{background: linear-gradient(180deg, #99ffc2, var(--sb-primary), var(--sb-accent-cyan));height: 58px;width: 13px;box-shadow: 0 0 18px var(--sb-primary),0 0 28px rgba(0,240,255,0.65);animation: skBotPulseCandle 1.4s infinite!important;}
             #sniper-bot-widget .sb-candle.active::before{top: -9px;height: 9px;background: var(--sb-primary);}
             #sniper-bot-widget .sb-candle.active::after{bottom: -9px;height: 9px;background: var(--sb-primary);}
             #sniper-bot-widget .sb-wave-container{display: none;width: 100%;height: 80px;position: relative;align-items: center;justify-content: center;}
-            #sniper-bot-widget .radar-ring{position: absolute;border: 1.5px solid rgba(0,255,102,0.45);border-radius: 50%;animation: skBotRadarPulse 2s infinite ease-in-out!important;pointer-events: none;}
+            #sniper-bot-widget .radar-ring{position: absolute;border: 1.5px solid rgba(0,255,102,0.6);border-radius: 50%;animation: skBotRadarPulse 1.8s infinite ease-in-out!important;pointer-events: none;}
             #sniper-bot-widget .ring-1{width: 45px;height: 45px;animation-delay: 0s;}
-            #sniper-bot-widget .ring-2{width: 75px;height: 75px;animation-delay: 0.4s;border-color: rgba(34,211,238,0.35);}
-            #sniper-bot-widget .ring-3{width: 105px;height: 105px;animation-delay: 0.8s;border-color: rgba(168,85,247,0.35);}
+            #sniper-bot-widget .ring-2{width: 75px;height: 75px;animation-delay: 0.35s;border-color: rgba(0,240,255,0.65);}
+            #sniper-bot-widget .ring-3{width: 105px;height: 105px;animation-delay: 0.7s;border-color: rgba(192,57,255,0.65);}
             #sniper-bot-widget .sb-wave-svg{width: 100%;height: 50px;position: relative;z-index: 2;}
-            #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1.5s linear infinite!important;}
-            #sniper-bot-widget .sb-scan-bar{position: absolute;left: 5px;right: 5px;height: 3px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-down),transparent);box-shadow: 0 0 12px var(--sb-primary),0 0 22px rgba(34,211,238,0.7);display: none;animation: skBotScanBarMove 2s ease-in-out infinite!important;z-index: 5;}
-            #sniper-bot-widget .sb-analysing-text{display: none;font-size: 11px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 4px;animation: skBotTextColorCycle 1.6s infinite ease-in-out!important;z-index: 6;}
+            #sniper-bot-widget .animated-path{stroke-dasharray: 180;animation: skBotInfinityWave 1.35s linear infinite!important;}
+            #sniper-bot-widget .sb-scan-bar{position: absolute;left: 5px;right: 5px;height: 3.5px;background: linear-gradient(90deg,transparent,var(--sb-primary),var(--sb-accent-cyan),var(--sb-accent-purple),var(--sb-accent-gold),var(--sb-down),transparent);box-shadow: 0 0 14px var(--sb-primary),0 0 26px rgba(0,240,255,0.85);display: none;animation: skBotScanBarMove 1.6s ease-in-out infinite!important;z-index: 5;}
+            #sniper-bot-widget .sb-analysing-text{display: none;font-size: 11px;color: var(--sb-primary);font-weight: bold;letter-spacing: 0.3px;margin-top: 4px;animation: skBotTextColorCycle 1.4s infinite ease-in-out!important;z-index: 6;}
             #sniper-bot-widget .sb-single-candle-wrap{display: none;flex-direction: column;align-items: center;justify-content: center;height: 90px;position: relative;}
-            #sniper-bot-widget .sb-big-candle{width: 18px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.5s infinite!important;}
+            #sniper-bot-widget .sb-big-candle{width: 18px;border-radius: 4px;position: relative;animation: skBotPulseCandle 1.4s infinite!important;}
             #sniper-bot-widget .sb-big-candle::before,.sb-big-candle::after{content: '';position: absolute;left: 50%;transform: translateX(-50%);width: 3px;}
-            #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #80ffaa, var(--sb-primary));box-shadow: 0 0 18px var(--sb-primary),0 0 32px rgba(0,255,102,0.55);}
+            #sniper-bot-widget .sb-big-candle.green{background: linear-gradient(180deg, #8cffb8, var(--sb-primary));box-shadow: 0 0 20px var(--sb-primary),0 0 36px rgba(0,255,102,0.7);}
             #sniper-bot-widget .sb-big-candle.green::before{top: -14px;height: 14px;background: var(--sb-primary);}
             #sniper-bot-widget .sb-big-candle.green::after{bottom: -14px;height: 14px;background: var(--sb-primary);}
-            #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff7a98, var(--sb-down));box-shadow: 0 0 18px var(--sb-down),0 0 32px rgba(255,51,102,0.55);}
+            #sniper-bot-widget .sb-big-candle.red{background: linear-gradient(180deg, #ff85a7, var(--sb-down));box-shadow: 0 0 20px var(--sb-down),0 0 36px rgba(255,42,109,0.7);}
             #sniper-bot-widget .sb-big-candle.red::before{top: -14px;height: 14px;background: var(--sb-down);}
             #sniper-bot-widget .sb-big-candle.red::after{bottom: -14px;height: 14px;background: var(--sb-down);}
             #sniper-bot-widget .sb-candle-label{font-size: 10px;color: var(--sb-tone-20);margin-top: 8px;letter-spacing: 0.6px;font-weight: bold;}
-            #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, var(--sb-surface) 0%, #0f1b2b 100%);border: 1px solid var(--sb-tone-21);border-radius: 10px;padding: 10px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 10px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);}
+            #sniper-bot-widget .sb-signal-box{background: linear-gradient(135deg, var(--sb-surface) 0%, #122238 100%);border: 1px solid var(--sb-tone-21);border-radius: 10px;padding: 10px;display: flex;justify-content: space-between;align-items: center;margin-bottom: 10px;box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);}
             #sniper-bot-widget .sb-signal-left{display: flex;align-items: center;gap: 10px;}
-            #sniper-bot-widget .sb-icon-box{width: 30px;height: 30px;background: radial-gradient(circle, #182b42 0%, var(--sb-tone-22) 100%);border: 1px solid var(--sb-tone-23);border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 14px;box-shadow: 0 0 10px rgba(0,255,102,0.2);}
+            #sniper-bot-widget .sb-icon-box{width: 30px;height: 30px;background: radial-gradient(circle, #1d3654 0%, var(--sb-tone-22) 100%);border: 1px solid var(--sb-tone-23);border-radius: 6px;display: flex;align-items: center;justify-content: center;color: var(--sb-primary);font-size: 14px;box-shadow: 0 0 12px rgba(0,255,102,0.3);}
             #sniper-bot-widget .sb-signal-text{font-size: 8px;color: var(--sb-tone-24);letter-spacing: 0.4px;}
             #sniper-bot-widget .sb-signal-val{font-size: 15px;font-weight: bold;color: var(--sb-foreground);}
             #sniper-bot-widget .sb-sub-text{font-size: 8px;color: var(--sb-tone-25);margin-top: 1px;}
-            #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 15px;font-weight: bold;letter-spacing: 0.5px;text-shadow: 0 0 8px rgba(34,211,238,0.35);}
-            #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, var(--sb-tone-27) 0%, #154d32 50%, var(--sb-tone-28) 100%);border: 1px solid var(--sb-tone-29);color: var(--sb-primary);padding: 11px;border-radius: 8px;font-weight: bold;font-size: 13px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.4px;box-shadow: 0 0 16px rgba(0,255,102,0.22),inset 0 1px 0 rgba(0,255,102,0.25);transition: all 0.2s;}
-            #sniper-bot-widget .sb-btn-get:hover{background: linear-gradient(90deg, #175436 0%, #1e6b46 50%, #14472e 100%);box-shadow: 0 0 22px rgba(0,255,102,0.42),inset 0 1px 0 rgba(0,255,102,0.35);transform: translateY(-1px);}
+            #sniper-bot-widget .sb-timer-box{color: var(--sb-accent-cyan);font-family: monospace;font-size: 15px;font-weight: bold;letter-spacing: 0.5px;text-shadow: 0 0 10px rgba(0,240,255,0.5);}
+            #sniper-bot-widget .sb-btn-get{width: 100%;background: linear-gradient(90deg, var(--sb-tone-27) 0%, #185e3b 50%, var(--sb-tone-28) 100%);border: 1px solid var(--sb-tone-29);color: var(--sb-primary);padding: 11px;border-radius: 8px;font-weight: bold;font-size: 13px;cursor: pointer;text-transform: uppercase;letter-spacing: 0.4px;box-shadow: 0 0 18px rgba(0,255,102,0.32),inset 0 1px 0 rgba(0,255,102,0.35);transition: all 0.2s;}
+            #sniper-bot-widget .sb-btn-get:hover{background: linear-gradient(90deg, #1a6640 0%, #227d4f 50%, #165435 100%);box-shadow: 0 0 24px rgba(0,255,102,0.5),inset 0 1px 0 rgba(0,255,102,0.45);transform: translateY(-1px);}
             #sniper-bot-widget .sb-btn-get:disabled{opacity: 0.5;cursor: not-allowed;transform: none;box-shadow: none;}
             #sniper-bot-widget .sb-footer{display: flex;justify-content: space-between;font-size: 8px;color: var(--sb-tone-31);margin-top: 8px;padding-top: 4px;border-top: 1px solid var(--sb-tone-32);}
         `;
@@ -274,21 +375,88 @@ BOT_JS_CODE = r"""
 
         const container = document.createElement('div');
         container.id = 'sniper-circle-container';
-        container.innerHTML = `<div id="sniper-circle-btn" title="Open ${BOT_TITLE}"><img src="${LOGO_SRC}" alt="Logo"></div>`;
+        container.innerHTML = `<div id="sniper-circle-btn" title="Open ${BOT_TITLE}"><img src="${LOGO_SRC}" alt="${BOT_TITLE}"></div>`;
         host.appendChild(container);
+
+        const modeMenu = document.createElement('div');
+        modeMenu.id = 'ra-mode-menu';
+        modeMenu.innerHTML = `
+            <div class="ra-pop-head" id="ra-mode-head">
+                <div class="ra-pop-brand">
+                    <div class="ra-pop-avatar"><img src="${LOGO_SRC}" alt="${BOT_TITLE}"></div>
+                    <div>
+                        <div class="ra-pop-title">${BOT_TITLE}</div>
+                        <div class="ra-pop-sub">CHOOSE SYSTEM MODE</div>
+                    </div>
+                </div>
+                <button class="ra-pop-close" id="ra-mode-close" title="Close">✕</button>
+            </div>
+            <div class="ra-mode-choices">
+                <div class="ra-choice-card" id="ra-pick-sniper">
+                    <div class="ra-choice-icon">🎯</div>
+                    <div class="ra-choice-title">স্নাইপার বট</div>
+                    <div class="ra-choice-desc">1m &amp; 5s Auto Scanner</div>
+                </div>
+                <div class="ra-choice-card" id="ra-pick-ai">
+                    <div class="ra-choice-icon">🎙️</div>
+                    <div class="ra-choice-title">AI অ্যাসিস্ট্যান্ট</div>
+                    <div class="ra-choice-desc">Gemini Voice &amp; Mic</div>
+                </div>
+            </div>
+        `;
+        host.appendChild(modeMenu);
+
+        const geminiModal = document.createElement('div');
+        geminiModal.id = 'ra-gemini-modal';
+        geminiModal.innerHTML = `
+            <div class="ra-pop-head" id="ra-gemini-head">
+                <div class="ra-pop-brand">
+                    <div class="ra-pop-avatar"><img src="${LOGO_SRC}" alt="${BOT_TITLE}"></div>
+                    <div>
+                        <div class="ra-pop-title">${BOT_TITLE}</div>
+                        <div class="ra-pop-sub">GEMINI API ACTIVATION</div>
+                    </div>
+                </div>
+                <button class="ra-pop-close" id="ra-gemini-close" title="Close">✕</button>
+            </div>
+            <label class="ra-g-label" for="ra-gemini-key-input">Gemini API Key (AIza...)</label>
+            <input id="ra-gemini-key-input" class="ra-g-input" type="password" value="${geminiApiKey}" placeholder="যেকোনো Gemini API Key দিন" autocomplete="off" />
+            <button id="ra-gemini-save-btn" class="ra-g-btn">ACTIVE AI ASSISTANT</button>
+            <div id="ra-gemini-status" class="ra-g-msg"></div>
+        `;
+        host.appendChild(geminiModal);
+
+        const slimMicBar = document.createElement('div');
+        slimMicBar.id = 'ra-slim-mic-bar';
+        slimMicBar.innerHTML = `
+            <div class="ra-slim-inner">
+                <div class="ra-slim-logo" id="ra-slim-switch-btn" title="Switch Mode"><img src="${LOGO_SRC}" alt="${BOT_TITLE}"></div>
+                <div class="ra-slim-info">
+                    <div class="ra-slim-name">${BOT_TITLE}</div>
+                    <div class="ra-slim-state" id="ra-slim-state-text">MIC OFF • <span id="ra-slim-clock">--:--:--</span></div>
+                    <div class="ra-slim-sub" id="ra-slim-sub-text">Gemini Female Voice Ready</div>
+                </div>
+                <div class="ra-slim-btns">
+                    <button type="button" class="ra-circle-action ra-mic-off" id="ra-mic-toggle-btn" title="Mic On/Off">🎙</button>
+                    <button type="button" class="ra-circle-action ra-bar-close" id="ra-slim-close-btn" title="Close">✕</button>
+                </div>
+            </div>
+        `;
+        host.appendChild(slimMicBar);
 
         const widget = document.createElement('div');
         widget.id = 'sniper-bot-widget';
         widget.innerHTML = `
             <div class="sb-header" id="sb-header">
                 <div class="sb-title-wrap">
-                    <div class="sb-logo-icon"><img src="${LOGO_SRC}" alt="Logo"></div>
+                    <div class="sb-logo-icon"><img src="${LOGO_SRC}" alt="${BOT_TITLE}"></div>
                     <div>
                         <div class="sb-title">${BOT_TITLE}</div>
                         <div class="sb-time" id="sb-clock">TIME: --:--:--</div>
                     </div>
                 </div>
                 <div class="sb-controls">
+                    <button id="sb-menu-btn" title="Mode Menu">⇄</button>
                     <button id="sb-min-btn" title="Minimize" aria-label="Minimize">−</button>
                 </div>
             </div>
@@ -323,10 +491,10 @@ BOT_JS_CODE = r"""
                             <div class="radar-ring ring-2"></div>
                             <div class="radar-ring ring-3"></div>
                             <svg class="sb-wave-svg" viewBox="0 0 300 50">
-                                <path class="animated-path" d="M 10 25 C 80 -10, 150 60, 220 25 C 260 5, 290 25, 290 25" fill="none" stroke="var(--sb-secondary)" stroke-width="3"/>
+                                <path class="animated-path" d="M 10 25 C 80 -10, 150 60, 220 25 C 260 5, 290 25, 290 25" fill="none" stroke="var(--sb-accent-cyan)" stroke-width="3"/>
                                 <path class="animated-path" d="M 10 25 C 80 60, 150 -10, 220 25 C 260 45, 290 25, 290 25" fill="none" stroke="var(--sb-primary)" stroke-width="3"/>
-                                <circle cx="150" cy="25" r="4.5" fill="var(--sb-primary)"/>
-                                <circle cx="215" cy="25" r="4.5" fill="var(--sb-secondary)"/>
+                                <circle cx="150" cy="25" r="4.5" fill="var(--sb-accent-gold)"/>
+                                <circle cx="215" cy="25" r="4.5" fill="var(--sb-accent-purple)"/>
                             </svg>
                         </div>
                         <div class="sb-analysing-text" id="sb-analysing-text">Trend Analysing...</div>
@@ -350,7 +518,7 @@ BOT_JS_CODE = r"""
                 <button class="sb-btn-get" id="sb-get-btn">⚡ GET SIGNAL</button>
                 <div class="sb-footer">
                     <span>• ULTRA VIP ENGINE</span>
-                    <span>${BOT_TITLE}</span>
+                    <span>${DEV_TAG}</span>
                 </div>
             </div>
             <div style="text-align:center;font-size:8px;color:var(--sb-tone-31);padding-bottom:6px;">Protected VIP Signal System.</div>
@@ -361,7 +529,7 @@ BOT_JS_CODE = r"""
             let isDragging = false;
             let startX, startY, initialX, initialY;
             function dragStart(e) {
-                if (e.target.closest('button')) return;
+                if (e.target.closest('button,input')) return;
                 isDragging = false;
                 startX = e.touches ? e.touches[0].clientX : e.clientX;
                 startY = e.touches ? e.touches[0].clientY : e.clientY;
@@ -372,7 +540,7 @@ BOT_JS_CODE = r"""
                 el.style.setProperty('right', 'auto', 'important');
                 el.style.setProperty('left', initialX + 'px', 'important');
                 el.style.setProperty('top', initialY + 'px', 'important');
-                if (el === widget) { el.style.transform = 'none'; }
+                if (el !== container) { el.style.transform = 'none'; }
                 document.addEventListener('mousemove', dragMove);
                 document.addEventListener('mouseup', dragEnd);
                 document.addEventListener('touchmove', dragMove, { passive: false });
@@ -401,21 +569,271 @@ BOT_JS_CODE = r"""
 
         const checkCircleDrag = makeDraggable(container, container);
         makeDraggable(widget, document.getElementById('sb-header'));
+        makeDraggable(modeMenu, document.getElementById('ra-mode-head'));
+        makeDraggable(geminiModal, document.getElementById('ra-gemini-head'));
+        makeDraggable(slimMicBar, slimMicBar);
+
+        const micBtn = document.getElementById('ra-mic-toggle-btn');
+        const slimCloseBtn = document.getElementById('ra-slim-close-btn');
+        const slimSwitchBtn = document.getElementById('ra-slim-switch-btn');
+        const slimStateText = document.getElementById('ra-slim-state-text');
+        const slimSubText = document.getElementById('ra-slim-sub-text');
+
+        function pickFemaleVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices() || [];
+            const femalePatterns = /female|woman|girl|zira|samantha|victoria|aria|jenny|ava|hazel|fiona|google.*(female|uk|us)|bn.*female|bangla.*female/i;
+            for (let i = 0; i < voices.length; i++) {
+                if (/bn|bengali|bangla/i.test(voices[i].lang) && femalePatterns.test(voices[i].name)) {
+                    return voices[i];
+                }
+            }
+            for (let i = 0; i < voices.length; i++) {
+                if (/bn|bengali|bangla/i.test(voices[i].lang)) {
+                    return voices[i];
+                }
+            }
+            for (let i = 0; i < voices.length; i++) {
+                if (femalePatterns.test(voices[i].name)) {
+                    return voices[i];
+                }
+            }
+            return voices[0] || null;
+        }
+
+        function speakFemale(replyText) {
+            if (!('speechSynthesis' in window)) return;
+            try {
+                window.speechSynthesis.cancel();
+                const cleaned = String(replyText || '').replace(/[*#_`~]/g, '').trim();
+                if (!cleaned) return;
+                const utter = new SpeechSynthesisUtterance(cleaned);
+                const voice = pickFemaleVoice();
+                if (voice) utter.voice = voice;
+                utter.lang = 'bn-BD';
+                utter.pitch = 1.25;
+                utter.rate = 1.03;
+                window.speechSynthesis.speak(utter);
+            } catch (_) {}
+        }
+
+        function updateSlimClockAndState(customStatus) {
+            const now = new Date();
+            const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            const label = customStatus || (micActive ? 'MIC ON • শুনছি' : 'MIC OFF • READY');
+            slimStateText.innerHTML = `${label} • <span id="ra-slim-clock">${tStr}</span>`;
+        }
+
+        function stopVoiceSession() {
+            micActive = false;
+            if ('speechSynthesis' in window) {
+                try { window.speechSynthesis.cancel(); } catch (_) {}
+            }
+            if (speechRec) {
+                try { speechRec.onend = null; speechRec.stop(); } catch (_) {}
+                speechRec = null;
+            }
+            micBtn.className = 'ra-circle-action ra-mic-off';
+            updateSlimClockAndState('MIC OFF');
+        }
+
+        function startVoiceSession() {
+            const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+                slimSubText.textContent = 'এই ব্রাউজারে মাইক স্পিচ সাপোর্ট নেই';
+                return;
+            }
+            try {
+                speechRec = new SR();
+                speechRec.lang = 'bn-BD';
+                speechRec.continuous = false;
+                speechRec.interimResults = false;
+                speechRec.onresult = function (ev) {
+                    if (!micActive) return;
+                    const spoken = ev.results && ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+                    if (spoken) {
+                        slimSubText.textContent = `তুমি: "${spoken}"`;
+                        askGeminiVoice(spoken);
+                    }
+                };
+                speechRec.onerror = function () {
+                    if (micActive) updateSlimClockAndState('MIC ON');
+                };
+                speechRec.onend = function () {
+                    if (micActive && slimMicBar.style.display === 'block') {
+                        setTimeout(() => {
+                            if (micActive && speechRec) {
+                                try { speechRec.start(); } catch (_) {}
+                            }
+                        }, 250);
+                    }
+                };
+                speechRec.start();
+                updateSlimClockAndState('MIC ON • শুনছি');
+            } catch (_) {
+                slimSubText.textContent = 'মাইক অনুমতি দিন';
+            }
+        }
+
+        function askGeminiVoice(userPrompt) {
+            const q = String(userPrompt || '').trim();
+            if (!q || aiRequestBusy) return;
+            aiRequestBusy = true;
+            updateSlimClockAndState('AI ভাবছে...');
+
+            const keyToUse = (geminiApiKey || '').trim();
+            const directUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(keyToUse)}`;
+
+            fetch(directUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    contents: [{
+                        parts: [{
+                            text: `তুমি "${BOT_TITLE}"-এর একজন বুদ্ধিমান, আন্তরিক ও সাবলীল বাংলা AI অ্যাসিস্ট্যান্ট। ব্যবহারকারী যা বলবে বা জানতে চাইবে, সহজ ও পরিষ্কার বাংলায় উত্তর দাও।\nUser: ${q}`
+                        }]
+                    }]
+                })
+            })
+                .then((r) => (r.ok ? r.json() : null))
+                .then((data) => {
+                    const txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0]
+                        ? data.candidates[0].content.parts[0].text
+                        : '';
+                    if (txt) return txt;
+                    return fetch(`${SERVER_URL}/ai-chat`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ prompt: q, gemini_key: keyToUse })
+                    })
+                        .then((sr) => (sr.ok ? sr.json() : null))
+                        .then((sd) => (sd && sd.reply) || 'আমি শুনছি, আবার বলুন।');
+                })
+                .catch(() => 'নেটওয়ার্কে সমস্যা হচ্ছে, আবার বলুন।')
+                .then((finalReply) => {
+                    slimSubText.textContent = String(finalReply || '').slice(0, 42);
+                    updateSlimClockAndState(micActive ? 'MIC ON • বলছি' : 'MIC OFF');
+                    speakFemale(finalReply);
+                    aiRequestBusy = false;
+                });
+        }
+
+        micBtn.onclick = function (e) {
+            e.stopPropagation();
+            if (micActive) {
+                stopVoiceSession();
+            } else {
+                micActive = true;
+                micBtn.className = 'ra-circle-action ra-mic-on';
+                startVoiceSession();
+            }
+        };
+
+        slimCloseBtn.onclick = function (e) {
+            e.stopPropagation();
+            stopVoiceSession();
+            slimMicBar.style.display = 'none';
+            container.style.setProperty('display', 'flex', 'important');
+        };
+
+        slimSwitchBtn.onclick = function (e) {
+            e.stopPropagation();
+            stopVoiceSession();
+            slimMicBar.style.display = 'none';
+            modeMenu.style.display = 'block';
+        };
+
+        const gInput = document.getElementById('ra-gemini-key-input');
+        const gSaveBtn = document.getElementById('ra-gemini-save-btn');
+        const gStatus = document.getElementById('ra-gemini-status');
+        const gCloseBtn = document.getElementById('ra-gemini-close');
+
+        function activateGeminiAssistant() {
+            const k = (gInput.value || '').trim();
+            if (!k || k.length < 15) {
+                gStatus.style.color = '#ff4d6d';
+                gStatus.textContent = 'সঠিক Gemini API Key দিন!';
+                return;
+            }
+            geminiApiKey = k;
+            try { localStorage.setItem(GEMINI_KEY_STORAGE, geminiApiKey); } catch (_) {}
+            gStatus.style.color = '#00ff66';
+            gStatus.textContent = 'Gemini API Key Active!';
+            setTimeout(() => {
+                gStatus.textContent = '';
+                geminiModal.style.display = 'none';
+                widget.style.display = 'none';
+                container.style.setProperty('display', 'none', 'important');
+                slimSubText.textContent = 'মাইক অন করে কথা বলুন';
+                updateSlimClockAndState('MIC OFF • READY');
+                slimMicBar.style.display = 'block';
+            }, 220);
+        }
+
+        gSaveBtn.onclick = activateGeminiAssistant;
+        gInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') activateGeminiAssistant();
+        });
+        gCloseBtn.onclick = function () {
+            geminiModal.style.display = 'none';
+            container.style.setProperty('display', 'flex', 'important');
+        };
+
+        const pickSniperBtn = document.getElementById('ra-pick-sniper');
+        const pickAiBtn = document.getElementById('ra-pick-ai');
+        const modeCloseBtn = document.getElementById('ra-mode-close');
+
+        pickSniperBtn.onclick = function () {
+            modeMenu.style.display = 'none';
+            geminiModal.style.display = 'none';
+            slimMicBar.style.display = 'none';
+            stopVoiceSession();
+            container.style.setProperty('display', 'flex', 'important');
+            widget.style.display = 'block';
+        };
+
+        pickAiBtn.onclick = function () {
+            modeMenu.style.display = 'none';
+            widget.style.display = 'none';
+            slimMicBar.style.display = 'none';
+            gStatus.textContent = '';
+            geminiModal.style.display = 'block';
+        };
+
+        modeCloseBtn.onclick = function () {
+            modeMenu.style.display = 'none';
+            container.style.setProperty('display', 'flex', 'important');
+        };
 
         document.getElementById('sniper-circle-btn').onclick = function () {
             if (!checkCircleDrag()) {
-                widget.style.display = (widget.style.display === 'none' || widget.style.display === '') ? 'block' : 'none';
+                if (modeMenu.style.display === 'block') {
+                    modeMenu.style.display = 'none';
+                } else {
+                    widget.style.display = 'none';
+                    geminiModal.style.display = 'none';
+                    slimMicBar.style.display = 'none';
+                    modeMenu.style.display = 'block';
+                }
             }
         };
+
         document.getElementById('sb-min-btn').onclick = function () { widget.style.display = 'none'; };
+        document.getElementById('sb-menu-btn').onclick = function () {
+            widget.style.display = 'none';
+            modeMenu.style.display = 'block';
+        };
 
         function updateClock() {
             const now = new Date();
             const hrs = String(now.getHours()).padStart(2, '0');
             const mins = String(now.getMinutes()).padStart(2, '0');
             const secs = String(now.getSeconds()).padStart(2, '0');
-            const clockEl = document.getElementById('sb-clock');
-            if (clockEl) clockEl.innerText = `TIME: ${hrs}:${mins}:${secs}`;
+            const clk = document.getElementById('sb-clock');
+            if (clk) clk.innerText = `TIME: ${hrs}:${mins}:${secs}`;
+            if (slimMicBar.style.display === 'block') {
+                updateSlimClockAndState();
+            }
         }
         setInterval(updateClock, 1000);
         updateClock();
@@ -428,7 +846,7 @@ BOT_JS_CODE = r"""
                 const buttons = document.querySelectorAll('button,div[role="button"]');
                 let targetBtn = null;
                 for (let btn of buttons) {
-                    if (widget.contains(btn) || container.contains(btn)) continue;
+                    if (widget.contains(btn) || container.contains(btn) || modeMenu.contains(btn) || geminiModal.contains(btn) || slimMicBar.contains(btn)) continue;
                     const text = (btn.innerText || btn.textContent || '').trim().toUpperCase();
                     if (isUp && (text.includes('BUY') || text.includes('HIGHER') || text.includes('CALL'))) { targetBtn = btn; break; }
                     else if (!isUp && (text.includes('SELL') || text.includes('LOWER') || text.includes('PUT'))) { targetBtn = btn; break; }
@@ -490,7 +908,7 @@ BOT_JS_CODE = r"""
             document.getElementById('sb-signal-val').style.textShadow = 'none';
             document.getElementById('sb-icon-box').innerText = '⚡';
             document.getElementById('sb-icon-box').style.color = 'var(--sb-primary)';
-            document.getElementById('sb-icon-box').style.boxShadow = '0 0 10px rgba(0,255,102,0.2)';
+            document.getElementById('sb-icon-box').style.boxShadow = '0 0 12px rgba(0,255,102,0.3)';
             const button = document.getElementById('sb-get-btn');
             button.disabled = false;
             button.style.opacity = '1';
@@ -546,11 +964,11 @@ BOT_JS_CODE = r"""
             scanHeader.innerText = 'AI SIGNAL SCANNER (' + (currentMode === '5s' ? '5S AUTO' : '1M') + ')';
             valEl.innerText = 'SCANNING';
             valEl.style.color = 'var(--sb-accent-cyan)';
-            valEl.style.textShadow = '0 0 10px rgba(34,211,238,0.6)';
+            valEl.style.textShadow = '0 0 12px rgba(0,240,255,0.75)';
             subMsg.innerText = 'Scanning market trends...';
             arrowBox.innerText = '⚡';
-            arrowBox.style.color = 'var(--sb-accent-cyan)';
-            arrowBox.style.boxShadow = '0 0 14px rgba(34,211,238,0.5)';
+            arrowBox.style.color = 'var(--sb-accent-purple)';
+            arrowBox.style.boxShadow = '0 0 14px rgba(192,57,255,0.65)';
 
             const signalPromise = fetchRemoteSignal(currentMode);
             const scanDuration = (currentMode === '5s') ? 1500 : 4500;
@@ -565,10 +983,10 @@ BOT_JS_CODE = r"""
                 const isUp = await signalPromise;
                 valEl.innerText = isUp ? 'UP' : 'DOWN';
                 valEl.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
-                valEl.style.textShadow = isUp ? '0 0 12px rgba(0,255,102,0.7)' : '0 0 12px rgba(255,51,102,0.7)';
+                valEl.style.textShadow = isUp ? '0 0 14px rgba(0,255,102,0.8)' : '0 0 14px rgba(255,42,109,0.8)';
                 arrowBox.innerText = isUp ? '↑' : '↓';
                 arrowBox.style.color = isUp ? 'var(--sb-up)' : 'var(--sb-down)';
-                arrowBox.style.boxShadow = isUp ? '0 0 14px rgba(0,255,102,0.55)' : '0 0 14px rgba(255,51,102,0.55)';
+                arrowBox.style.boxShadow = isUp ? '0 0 16px rgba(0,255,102,0.65)' : '0 0 16px rgba(255,42,109,0.65)';
 
                 const now = new Date();
                 const targetTimeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
@@ -603,7 +1021,7 @@ BOT_JS_CODE = r"""
                         defaultView.style.display = 'block';
                         arrowBox.innerText = '⚡';
                         arrowBox.style.color = 'var(--sb-primary)';
-                        arrowBox.style.boxShadow = '0 0 10px rgba(0,255,102,0.2)';
+                        arrowBox.style.boxShadow = '0 0 12px rgba(0,255,102,0.3)';
                         isScanning = false;
 
                         if (currentMode === '5s') {
@@ -629,13 +1047,13 @@ BOT_JS_CODE = r"""
         return true;
     }
 
-    if (!mountSniperBot()) {
-        document.addEventListener('DOMContentLoaded', mountSniperBot, { once: true });
-        let tries = 0;
-        const poll = setInterval(() => {
-            tries++;
-            if (mountSniperBot() || tries > 40) clearInterval(poll);
-        }, 150);
+    if (!mountBotSystem()) {
+        document.addEventListener('DOMContentLoaded', mountBotSystem, { once: true });
+        let attempts = 0;
+        const watcher = setInterval(() => {
+            attempts++;
+            if (mountBotSystem() || attempts > 50) clearInterval(watcher);
+        }, 120);
     }
 })();
 """
