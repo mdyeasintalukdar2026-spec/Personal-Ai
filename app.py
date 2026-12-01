@@ -11,7 +11,7 @@ logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s"
 )
-logger = logging.getLogger("RACommunityBotEngine")
+logger = logging.getLogger("RahatForYasinTRBotEngine")
 
 RENDER_SERVER_URL = os.environ.get("RENDER_SERVER_URL", "https://personal-ai-8lna.onrender.com").rstrip("/")
 BOT_ACCESS_KEY = os.environ.get("BOT_ACCESS_KEY", "RA-VIP-2026").strip()
@@ -109,13 +109,14 @@ BOT_JS_CODE = r"""
     });
 
     var SERVER_URL = "https://personal-ai-8lna.onrender.com";
-    var BOT_NAME = "আরএ কমিউনিটি বট";
+    var BOT_NAME = "Rahat For Yasin TR Bot";
+    var DEV_NAME = "Rahat For Yasin Developer";
     var BOT_LOGO = "https://i.postimg.cc/NG72Jtq9/file-00000000a9fc8211a71a4444a91502e8.png";
     var COMMUNITY_NAME = "R-A TRADING COMMUNITY";
     var COMMUNITY_LOGO = "https://i.postimg.cc/CKdmbV76/file-0000000016a482119619e0cb99151c28.png";
     var TELEGRAM_URL = "https://t.me/+x1QYA_1-sSs0NTk1";
 
-    var STORAGE_GEMINI_KEY = "ra_user_gemini_api_key_v4";
+    var STORAGE_GEMINI_KEY = "ra_yasin_gemini_key_v1";
 
     var verifiedKey = "";
     var isVerified = false;
@@ -173,7 +174,7 @@ BOT_JS_CODE = r"""
         }
         @keyframes skBotPulseGlow{
             0%,100%{box-shadow: 0 0 14px rgba(0,255,102,0.9),0 0 28px rgba(0,240,255,0.6);border-color: var(--sb-primary);transform: translate3d(0,0,0) scale(1);}
-            50%{box-shadow: 0 0 24px rgba(0,240,255,1),0 0 42px rgba(192,57,255,0.75);border-color: var(--sb-accent-cyan);transform: translate3d(0,0,0) scale(1.06);}
+            50%{box-shadow: 0 0 24px rgba(0,240,255,1),0 0 42px rgba(192,57,255,0.75);border-color: var(--sb-accent-cyan);transform: translate3d(0,0,0) scale(1.05);}
         }
         @keyframes skBotPanelPopOpen{
             0%{opacity: 0;transform: translate3d(-50%,-50%,0) scale(0.88);}
@@ -242,9 +243,9 @@ BOT_JS_CODE = r"""
         .ra-auth-brand{display: flex;align-items: center;gap: 8px;min-width: 0;}
         .ra-auth-avatar{width: 34px;height: 34px;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);overflow: hidden;flex-shrink: 0;box-shadow: 0 0 14px rgba(255,208,0,0.6);}
         .ra-auth-avatar img{width: 100%;height: 100%;object-fit: cover;}
-        .ra-auth-title{font-size: 11.5px;font-weight: 800;letter-spacing: 0.2px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 50%, #00f0ff 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+        .ra-auth-title{font-size: 11px;font-weight: 800;letter-spacing: 0.2px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;background: linear-gradient(90deg, #ffffff 0%, #00ff66 50%, #00f0ff 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
         .ra-auth-sub{font-size: 8px;font-weight: 700;color: var(--sb-accent-gold);letter-spacing: 0.7px;margin-top: 1px;}
-        .ra-auth-close{width: 24px;height: 24px;border-radius: 50%;border: 1px solid #2b4566;background: #101e33;color: #e2e8f0;font-size: 12px;cursor: pointer;display: flex;align-items: center;justify-content: center;}
+        .ra-auth-close{width: 24px;height: 24px;border-radius: 50%;border: 1px solid #2b4566;background: #101e33;color: #e2e8f0;font-size: 12px;cursor: pointer;display: flex;align-items: center;justify-content: center;flex-shrink: 0;}
         .ra-auth-close:hover{border-color: var(--sb-down);color: var(--sb-down);}
         .ra-vip-card{display: flex;align-items: center;gap: 9px;background: linear-gradient(135deg, #12223b 0%, #0b1628 100%);border: 1px solid #28466b;box-shadow: 0 0 12px rgba(0,255,102,0.16);border-radius: 11px;padding: 8px 9px;margin-bottom: 8px;}
         .ra-vip-logo{width: 38px;height: 38px;border-radius: 9px;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 12px rgba(255,208,0,0.45);overflow: hidden;flex-shrink: 0;background: #17080a;}
@@ -264,52 +265,55 @@ BOT_JS_CODE = r"""
         .ra-activate-btn:disabled{opacity: 0.7;cursor: not-allowed;transform: none;}
         .ra-auth-status{margin-top: 7px;min-height: 16px;font-size: 9.5px;font-weight: 700;text-align: center;display: flex;align-items: center;justify-content: center;gap: 6px;}
         .ra-spinner{width: 11px;height: 11px;border: 2px solid rgba(0,240,255,0.25);border-top-color: var(--sb-accent-cyan);border-radius: 50%;animation: skVerifySpin 0.7s linear infinite;display: inline-block;}
-        .ra-dev-credit{text-align: center;font-size: 7.5px;color: var(--sb-tone-31);margin-top: 6px;letter-spacing: 0.4px;}
+        .ra-dev-credit{text-align: center;font-size: 7.5px;color: var(--sb-tone-31);margin-top: 6px;letter-spacing: 0.3px;}
 
         .ra-launcher-grid{display: grid;grid-template-columns: 1fr 1fr;gap: 8px;margin-top: 6px;}
         .ra-launcher-card{background: linear-gradient(145deg, #12243d 0%, #091322 100%);border: 1.5px solid #294b75;border-radius: 11px;padding: 12px 8px;text-align: center;cursor: pointer;transition: transform 0.15s,border-color 0.15s,box-shadow 0.15s;}
         .ra-launcher-card:hover{transform: translateY(-2px);border-color: var(--sb-accent-cyan);box-shadow: 0 0 16px rgba(0,240,255,0.35);}
-        .ra-launcher-icon{font-size: 21px;margin-bottom: 4px;}
+        .ra-launcher-icon{font-size: 20px;margin-bottom: 4px;}
         .ra-launcher-name{font-size: 10.5px;font-weight: 800;color: #ffffff;}
         .ra-launcher-desc{font-size: 8px;color: #93b4cf;margin-top: 2px;}
 
-        /* পাতলা / স্লিম (Slim / Compact) AI Assistant Panel */
+        /* স্ক্রিনশটের মতো পাতলা (Slim Pill) বট - স্ক্রিনশটের চেয়ে হালকা একটু ছোট */
         #ra-slim-ai-panel{
             display: none;
             position: fixed;
-            bottom: 20px;
-            right: 20px;
-            width: min(246px, calc(100vw - 24px));
-            background: linear-gradient(155deg, rgba(16,32,56,0.96) 0%, rgba(7,14,26,0.97) 65%, rgba(18,16,42,0.96) 100%);
-            border: 1.5px solid var(--sb-accent-cyan);
-            border-radius: 14px;
-            padding: 8px 9px;
+            top: 42%;
+            left: 50%;
+            transform: translate3d(-50%, -50%, 0);
+            width: min(232px, calc(100vw - 32px));
+            background: linear-gradient(95deg, rgba(16, 48, 38, 0.94) 0%, rgba(12, 34, 48, 0.95) 55%, rgba(44, 18, 32, 0.94) 100%);
+            border: 1.5px solid var(--sb-primary);
+            border-radius: 999px;
+            padding: 5px 7px 5px 6px;
             box-sizing: border-box;
             font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
             color: var(--sb-foreground);
             z-index: 2147483647;
+            cursor: grab;
+            user-select: none;
             animation: skBotFastColorBorder 3.4s infinite linear;
         }
-        .ra-slim-head{display: flex;align-items: center;justify-content: space-between;gap: 6px;margin-bottom: 7px;cursor: grab;}
-        .ra-slim-title-wrap{display: flex;align-items: center;gap: 6px;min-width: 0;}
-        .ra-slim-dot{width: 8px;height: 8px;border-radius: 50%;background: var(--sb-primary);box-shadow: 0 0 10px var(--sb-primary);flex-shrink: 0;}
-        .ra-slim-title{font-size: 10px;font-weight: 800;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;background: linear-gradient(90deg, #00ff66, #00f0ff, #c039ff);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
-        .ra-slim-btns{display: flex;gap: 4px;flex-shrink: 0;}
-        .ra-slim-mini-btn{width: 20px;height: 20px;border-radius: 6px;border: 1px solid #2b496e;background: #0d1b2e;color: #e2e8f0;font-size: 10px;cursor: pointer;display: flex;align-items: center;justify-content: center;}
-        .ra-slim-mini-btn:hover{border-color: var(--sb-accent-cyan);color: var(--sb-accent-cyan);}
-        .ra-slim-mic-btn{width: 100%;padding: 6px 8px;border-radius: 8px;border: 1px solid #2e4e75;font-size: 9.5px;font-weight: 800;cursor: pointer;margin-bottom: 6px;transition: transform 0.12s;}
-        .ra-slim-mic-on{background: linear-gradient(90deg, #0f5e36, #00b894);color: #ffffff;border-color: var(--sb-primary);box-shadow: 0 0 12px rgba(0,255,102,0.45);}
-        .ra-slim-mic-off{background: linear-gradient(90deg, #4b1526, #8f1d42);color: #ffd6e2;border-color: var(--sb-down);}
-        .ra-slim-feed{max-height: 78px;overflow-y: auto;background: rgba(4,9,18,0.85);border: 1px solid #1e3757;border-radius: 8px;padding: 5px 7px;font-size: 9px;line-height: 1.35;margin-bottom: 6px;}
-        .ra-slim-u{color: #38bdf8;margin-bottom: 3px;font-weight: 600;}
-        .ra-slim-a{color: #00ff66;margin-bottom: 4px;}
-        .ra-slim-row{display: flex;gap: 4px;}
-        .ra-slim-in{flex: 1;min-width: 0;padding: 5px 7px;border-radius: 7px;border: 1px solid #274469;background: #091322;color: #ffffff;font-size: 9px;outline: none;}
-        .ra-slim-send{padding: 5px 8px;border-radius: 7px;border: 1px solid #28a362;background: #125834;color: var(--sb-primary);font-size: 9px;font-weight: 800;cursor: pointer;}
+        #ra-slim-ai-panel:active{cursor: grabbing;}
+        .ra-slim-row-main{display: flex;align-items: center;justify-content: space-between;gap: 6px;}
+        .ra-slim-avatar{width: 34px;height: 34px;border-radius: 50%;border: 1.5px solid var(--sb-accent-cyan);overflow: hidden;flex-shrink: 0;box-shadow: 0 0 10px rgba(0,240,255,0.45);}
+        .ra-slim-avatar img{width: 100%;height: 100%;object-fit: cover;}
+        .ra-slim-meta{flex: 1;min-width: 0;line-height: 1.15;}
+        .ra-slim-bot-name{font-size: 8.8px;font-weight: 800;color: #ffffff;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;letter-spacing: 0.2px;}
+        .ra-slim-status-line{font-size: 7.4px;font-weight: 700;color: var(--sb-primary);margin-top: 1px;font-family: monospace;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+        .ra-slim-dev-line{font-size: 6.4px;color: #b8cde0;margin-top: 1px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;}
+        .ra-slim-actions{display: flex;align-items: center;gap: 5px;flex-shrink: 0;}
+        .ra-slim-circle-btn{width: 26px;height: 26px;border-radius: 50%;border: 1px solid rgba(255,255,255,0.22);display: flex;align-items: center;justify-content: center;cursor: pointer;font-size: 11px;font-weight: 800;transition: transform 0.12s;}
+        .ra-slim-circle-btn:hover{transform: scale(1.06);}
+        .ra-slim-mic-off{background: rgba(16, 108, 72, 0.72);color: #00ff88;border-color: rgba(0,255,136,0.45);}
+        .ra-slim-mic-on{background: rgba(0, 210, 120, 0.92);color: #05110b;border-color: #ffffff;box-shadow: 0 0 12px rgba(0,255,136,0.85);}
+        .ra-slim-x-btn{background: rgba(135, 36, 56, 0.78);color: #ff9eb2;border-color: rgba(255,77,118,0.45);}
 
+        /* পাসওয়ার্ডের পর চার কোনা (Square/Rounded-Square) বট আইকন */
         #sniper-circle-container{position: fixed;bottom: 24px;right: 24px;z-index: 2147483646;display: none;align-items: center;user-select: none;cursor: grab;}
-        #sniper-circle-btn{width: 66px;height: 66px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #1d3252, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.4s infinite ease-in-out;overflow: hidden;cursor: pointer;}
-        #sniper-circle-btn img{width: 100%;height: 100%;object-fit: cover;border-radius: 50%;pointer-events: none;}
+        #sniper-circle-btn{width: 58px;height: 58px;border-radius: 13px;background: radial-gradient(circle at 30% 30%, #1d3252, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.4s infinite ease-in-out;overflow: hidden;cursor: pointer;}
+        #sniper-circle-btn img{width: 100%;height: 100%;object-fit: cover;border-radius: 10px;pointer-events: none;}
+
         #sniper-bot-widget{display: none;position: fixed;top: 50%;left: 50%;transform: translate3d(-50%,-50%,0);width: min(320px,calc(100vw - 36px));max-height: calc(100dvh - 36px);background: linear-gradient(165deg, #0e1c30 0%, var(--sb-background) 55%, #07111f 100%);border: 1.5px solid #294c78;border-radius: 14px;box-shadow: 0 14px 34px rgba(0,0,0,0.92),0 0 28px rgba(0,255,102,0.38),0 0 46px rgba(0,240,255,0.24);font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;color: var(--sb-foreground);z-index: 2147483647;overflow: hidden;box-sizing: border-box;}
         #sniper-bot-widget.sb-opening{animation: skBotPanelPopOpen 0.2s cubic-bezier(0.22,1,0.36,1) forwards;}
         #sniper-bot-widget.sb-scanning-active{animation: skBotFastColorBorder 2.4s infinite linear;}
@@ -318,7 +322,7 @@ BOT_JS_CODE = r"""
         #sniper-bot-widget .sb-title-wrap{min-width: 0;display: flex;align-items: center;gap: 8px;}
         #sniper-bot-widget .sb-logo-icon{width: 40px;height: 40px;flex-shrink: 0;border-radius: 50%;border: 1.5px solid var(--sb-accent-gold);box-shadow: 0 0 14px rgba(255,208,0,0.6);overflow: hidden;display: flex;align-items: center;justify-content: center;}
         #sniper-bot-widget .sb-logo-icon img{width: 100%;height: 100%;object-fit: cover;}
-        #sniper-bot-widget .sb-title{font-size: 11.5px;font-weight: 800;letter-spacing: 0.3px;background: linear-gradient(90deg, #ffffff 0%, #00ff66 45%, #00f0ff 80%, #ffd000 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+        #sniper-bot-widget .sb-title{font-size: 11px;font-weight: 800;letter-spacing: 0.2px;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;background: linear-gradient(90deg, #ffffff 0%, #00ff66 45%, #00f0ff 80%, #ffd000 100%);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
         #sniper-bot-widget .sb-time{font-size: 8.5px;color: var(--sb-accent-cyan);margin-top: 1px;font-family: monospace;}
         #sniper-bot-widget .sb-controls{display: flex;gap: 5px;}
         #sniper-bot-widget .sb-controls button{background: var(--sb-tone-8);border: 1px solid var(--sb-tone-9);color: var(--sb-foreground);border-radius: 4px;width: 22px;height: 22px;cursor: pointer;font-size: 12px;display: flex;align-items: center;justify-content: center;transition: border-color 0.15s,color 0.15s;}
@@ -386,7 +390,7 @@ BOT_JS_CODE = r"""
     `;
     root.appendChild(style);
 
-    /* ১. পাসওয়ার্ড মডাল */
+    /* ১. পাসওয়ার্ড প্যানেল (প্রথমে আনার পরেই আসবে) */
     var passModal = document.createElement('div');
     passModal.id = 'ra-pass-modal';
     passModal.innerHTML = `
@@ -421,11 +425,11 @@ BOT_JS_CODE = r"""
         <input id="ra-access-key-input" class="ra-key-input" type="password" placeholder="Enter Bot Access Key" autocomplete="off" />
         <button id="ra-activate-btn" class="ra-activate-btn">ACTIVATE BOT</button>
         <div id="ra-auth-status" class="ra-auth-status"></div>
-        <div class="ra-dev-credit">${BOT_NAME} • developer by rahat</div>
+        <div class="ra-dev-credit">${DEV_NAME}</div>
     `;
     root.appendChild(passModal);
 
-    /* ২. বটের আইকন / সিলেক্টরে ক্লিক করলে ২টা অপশন (SNIPER BOT ও AI ASSISTANT) */
+    /* ২. চার কোনা বটের উপর ক্লিক করলে ২টা অপশন (Sniper Bot & AI Assistant) */
     var modeSelectorModal = document.createElement('div');
     modeSelectorModal.id = 'ra-mode-selector-modal';
     modeSelectorModal.innerHTML = `
@@ -434,7 +438,7 @@ BOT_JS_CODE = r"""
                 <div class="ra-auth-avatar"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
                 <div>
                     <div class="ra-auth-title">${BOT_NAME}</div>
-                    <div class="ra-auth-sub">CHOOSE OPTION</div>
+                    <div class="ra-auth-sub">SELECT BOT MODE</div>
                 </div>
             </div>
             <button class="ra-auth-close" id="ra-mode-close" title="Close" aria-label="Close">✕</button>
@@ -442,20 +446,20 @@ BOT_JS_CODE = r"""
         <div class="ra-launcher-grid">
             <div class="ra-launcher-card" id="ra-choose-sniper">
                 <div class="ra-launcher-icon">🎯</div>
-                <div class="ra-launcher-name">SNIPER BOT</div>
-                <div class="ra-launcher-desc">Original Sniper System</div>
+                <div class="ra-launcher-name">Sniper Bot</div>
+                <div class="ra-launcher-desc">Full Sniper System</div>
             </div>
             <div class="ra-launcher-card" id="ra-choose-ai">
                 <div class="ra-launcher-icon">🤖</div>
-                <div class="ra-launcher-name">AI ASSISTANT</div>
-                <div class="ra-launcher-desc">Gemini API &amp; Voice</div>
+                <div class="ra-launcher-name">AI Assistant</div>
+                <div class="ra-launcher-desc">Gemini Key &amp; Voice</div>
             </div>
         </div>
-        <div class="ra-dev-credit">${BOT_NAME} • developer by rahat</div>
+        <div class="ra-dev-credit">${DEV_NAME}</div>
     `;
     root.appendChild(modeSelectorModal);
 
-    /* ৩. AI ASSISTANT ক্লিক করলে Gemini API Key চাওয়ার মডাল */
+    /* ৩. AI Assistant ক্লিক করলে Gemini License Key চাওয়ার মডাল */
     var geminiKeyModal = document.createElement('div');
     geminiKeyModal.id = 'ra-gemini-key-modal';
     geminiKeyModal.innerHTML = `
@@ -463,49 +467,43 @@ BOT_JS_CODE = r"""
             <div class="ra-auth-brand">
                 <div class="ra-auth-avatar"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
                 <div>
-                    <div class="ra-auth-title">GEMINI AI ASSISTANT</div>
-                    <div class="ra-auth-sub">API KEY ACTIVATION</div>
+                    <div class="ra-auth-title">${BOT_NAME}</div>
+                    <div class="ra-auth-sub">GEMINI LICENSE KEY</div>
                 </div>
             </div>
             <button class="ra-auth-close" id="ra-gkey-close" title="Close" aria-label="Close">✕</button>
         </div>
-        <label class="ra-key-label" for="ra-gemini-input">Enter Gemini API Key</label>
-        <input id="ra-gemini-input" class="ra-key-input" type="password" value="${activeGeminiKey}" placeholder="Paste your Gemini API Key (AIza...)" autocomplete="off" />
-        <button id="ra-gemini-activate-btn" class="ra-activate-btn">ACTIVATE GEMINI AI</button>
+        <label class="ra-key-label" for="ra-gemini-input">Gemini License Key (AIza...)</label>
+        <input id="ra-gemini-input" class="ra-key-input" type="password" value="${activeGeminiKey}" placeholder="Enter Gemini API License Key" autocomplete="off" />
+        <button id="ra-gemini-activate-btn" class="ra-activate-btn">VERIFY GEMINI KEY</button>
         <div id="ra-gemini-auth-msg" class="ra-auth-status"></div>
-        <div class="ra-dev-credit">${BOT_NAME} • Gemini Voice Engine</div>
+        <div class="ra-dev-credit">${DEV_NAME}</div>
     `;
     root.appendChild(geminiKeyModal);
 
-    /* ৪. Gemini API Key দেওয়ার সাথে সাথে পাতলা (Slim) AI বট প্যানেল (Mic On/Off + Cross Button) */
+    /* ৪. Gemini License Key দেওয়ার পর স্ক্রিনশটের মতো পাতলা (Slim Pill) বট */
     var slimAiPanel = document.createElement('div');
     slimAiPanel.id = 'ra-slim-ai-panel';
     slimAiPanel.innerHTML = `
-        <div class="ra-slim-head" id="ra-slim-drag">
-            <div class="ra-slim-title-wrap">
-                <span class="ra-slim-dot"></span>
-                <span class="ra-slim-title">GEMINI AI • ${BOT_NAME}</span>
+        <div class="ra-slim-row-main">
+            <div class="ra-slim-avatar" id="ra-slim-logo-switch" title="Switch Mode"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
+            <div class="ra-slim-meta">
+                <div class="ra-slim-bot-name">${BOT_NAME}</div>
+                <div class="ra-slim-status-line" id="ra-slim-live-line">LISTENING • <span id="ra-slim-clock">--:--:--</span></div>
+                <div class="ra-slim-dev-line">${DEV_NAME}</div>
             </div>
-            <div class="ra-slim-btns">
-                <button type="button" class="ra-slim-mini-btn" id="ra-slim-menu-btn" title="Switch Bot">⇄</button>
-                <button type="button" class="ra-slim-mini-btn" id="ra-slim-close-btn" title="Close" aria-label="Close">✕</button>
+            <div class="ra-slim-actions">
+                <button type="button" class="ra-slim-circle-btn ra-slim-mic-off" id="ra-slim-mic-btn" title="Mic On/Off" aria-label="Mic">🎙</button>
+                <button type="button" class="ra-slim-circle-btn ra-slim-x-btn" id="ra-slim-close-btn" title="Close" aria-label="Close">✕</button>
             </div>
-        </div>
-        <button type="button" id="ra-slim-mic-btn" class="ra-slim-mic-btn ra-slim-mic-off">🎙️ MIC: OFF (Click ON)</button>
-        <div class="ra-slim-feed" id="ra-slim-feed">
-            <div class="ra-slim-a">Gemini AI অ্যাক্টিভ! মাইক অন করে কথা বলুন বা নিচে লিখুন।</div>
-        </div>
-        <div class="ra-slim-row">
-            <input id="ra-slim-input" class="ra-slim-in" type="text" placeholder="Ask Gemini AI..." />
-            <button type="button" id="ra-slim-send" class="ra-slim-send">SEND</button>
         </div>
     `;
     root.appendChild(slimAiPanel);
 
-    /* ৫. ভাসমান বট আইকন (পাসওয়ার্ডের পর শো করবে এবং ক্লিক করলে ২টা অপশন দেখাবে) */
+    /* ৫. পাসওয়ার্ডের পর চার কোনা বট আইকন */
     var container = document.createElement('div');
     container.id = 'sniper-circle-container';
-    container.innerHTML = '<div id="sniper-circle-btn" title="Open ' + BOT_NAME + '"><img src="' + BOT_LOGO + '" alt="' + BOT_NAME + '"></div>';
+    container.innerHTML = '<div id="sniper-circle-btn" title="' + BOT_NAME + '"><img src="' + BOT_LOGO + '" alt="' + BOT_NAME + '"></div>';
     root.appendChild(container);
 
     /* ৬. শুরুতে দেওয়া স্নাইপার বট ইন্টারফেস */
@@ -583,7 +581,7 @@ BOT_JS_CODE = r"""
             <button class="sb-btn-get" id="sb-get-btn">⚡ GET SIGNAL</button>
             <div class="sb-footer">
                 <span>• ULTRA VIP ENGINE</span>
-                <span>developer by rahat</span>
+                <span>${DEV_NAME}</span>
             </div>
         </div>
         <div style="text-align:center;font-size:7.5px;color:var(--sb-tone-31);padding-bottom:5px;">Protected VIP Signal System.</div>
@@ -606,10 +604,12 @@ BOT_JS_CODE = r"""
 
     var slimMicBtn = document.getElementById('ra-slim-mic-btn');
     var slimCloseBtn = document.getElementById('ra-slim-close-btn');
-    var slimMenuBtn = document.getElementById('ra-slim-menu-btn');
-    var slimFeed = document.getElementById('ra-slim-feed');
-    var slimInput = document.getElementById('ra-slim-input');
-    var slimSendBtn = document.getElementById('ra-slim-send');
+    var slimLogoSwitch = document.getElementById('ra-slim-logo-switch');
+    var slimLiveLine = document.getElementById('ra-slim-live-line');
+
+    function isValidGeminiKeyFormat(k) {
+        return /^AIza[0-9A-Za-z\-_]{20,}$/.test(String(k || '').trim());
+    }
 
     function speakVoiceReply(text) {
         if (!('speechSynthesis' in window)) return;
@@ -650,8 +650,15 @@ BOT_JS_CODE = r"""
             try { recognition.onend = null; recognition.stop(); } catch (_) {}
             recognition = null;
         }
-        slimMicBtn.className = 'ra-slim-mic-btn ra-slim-mic-off';
-        slimMicBtn.innerText = '🎙️ MIC: OFF (Click ON)';
+        slimMicBtn.className = 'ra-slim-circle-btn ra-slim-mic-off';
+        updateSlimStatusText();
+    }
+
+    function updateSlimStatusText() {
+        var now = new Date();
+        var tStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0') + ':' + String(now.getSeconds()).padStart(2, '0');
+        var stateLabel = micEnabled ? 'MIC ON • VOICE' : 'READY • MIC OFF';
+        slimLiveLine.innerHTML = stateLabel + ' • <span id="ra-slim-clock">' + tStr + '</span>';
     }
 
     function startVoiceRecognition() {
@@ -682,34 +689,25 @@ BOT_JS_CODE = r"""
         } catch (_) {}
     }
 
-    slimMicBtn.onclick = function () {
+    slimMicBtn.onclick = function (e) {
+        e.stopPropagation();
         if (micEnabled) {
             stopMicAndVoice();
         } else {
             micEnabled = true;
-            slimMicBtn.className = 'ra-slim-mic-btn ra-slim-mic-on';
-            slimMicBtn.innerText = '🎙️ MIC: ON (Speaking / Listening)';
+            slimMicBtn.className = 'ra-slim-circle-btn ra-slim-mic-on';
+            updateSlimStatusText();
             startVoiceRecognition();
         }
     };
-
-    function appendSlimMsg(who, msg, isUser) {
-        var row = document.createElement('div');
-        row.className = isUser ? 'ra-slim-u' : 'ra-slim-a';
-        row.textContent = who + ': ' + msg;
-        slimFeed.appendChild(row);
-        slimFeed.scrollTop = slimFeed.scrollHeight;
-    }
 
     function askGeminiAi(promptText) {
         var q = String(promptText || '').trim();
         if (!q || isAiBusy) return;
         isAiBusy = true;
-        appendSlimMsg('You', q, true);
-        slimInput.value = '';
 
-        var gKey = (activeGeminiKey || geminiInput.value || '').trim();
-        var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent' + (gKey ? ('?key=' + encodeURIComponent(gKey)) : '');
+        var gKey = (activeGeminiKey || '').trim();
+        var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(gKey);
 
         fetch(endpoint, {
             method: 'POST',
@@ -738,7 +736,6 @@ BOT_JS_CODE = r"""
                 return 'কানেকশনে সমস্যা হচ্ছে, অনুগ্রহ করে আবার চেষ্টা করুন।';
             })
             .then(function (finalReply) {
-                appendSlimMsg('Gemini', finalReply, false);
                 if (micEnabled) {
                     speakVoiceReply(finalReply);
                 }
@@ -746,18 +743,15 @@ BOT_JS_CODE = r"""
             });
     }
 
-    slimSendBtn.onclick = function () { askGeminiAi(slimInput.value); };
-    slimInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') askGeminiAi(slimInput.value);
-    });
-
-    slimCloseBtn.onclick = function () {
+    slimCloseBtn.onclick = function (e) {
+        e.stopPropagation();
         stopMicAndVoice();
         slimAiPanel.style.display = 'none';
         container.style.display = 'flex';
     };
 
-    slimMenuBtn.onclick = function () {
+    slimLogoSwitch.onclick = function (e) {
+        e.stopPropagation();
         stopMicAndVoice();
         slimAiPanel.style.display = 'none';
         modeSelectorModal.style.display = 'block';
@@ -765,21 +759,40 @@ BOT_JS_CODE = r"""
 
     geminiActivateBtn.onclick = function () {
         var enteredGKey = (geminiInput.value || '').trim();
-        if (!enteredGKey || enteredGKey.length < 10) {
+        if (!isValidGeminiKeyFormat(enteredGKey)) {
             geminiAuthMsg.style.color = '#ff4d6d';
-            geminiAuthMsg.textContent = 'সঠিক Gemini API Key দিন!';
+            geminiAuthMsg.textContent = 'Error! Only valid Gemini License Key (AIza...) is allowed.';
             return;
         }
-        activeGeminiKey = enteredGKey;
-        try { localStorage.setItem(STORAGE_GEMINI_KEY, activeGeminiKey); } catch (_) {}
-        geminiAuthMsg.style.color = '#00ff66';
-        geminiAuthMsg.textContent = 'Gemini AI Activated!';
-        setTimeout(function () {
-            geminiKeyModal.style.display = 'none';
-            widget.style.display = 'none';
-            container.style.display = 'none';
-            slimAiPanel.style.display = 'block';
-        }, 250);
+
+        geminiActivateBtn.disabled = true;
+        geminiAuthMsg.style.color = '#00f0ff';
+        geminiAuthMsg.innerHTML = '<span class="ra-spinner"></span><span>Verifying Gemini License Key...</span>';
+
+        fetch('https://generativelanguage.googleapis.com/v1beta/models?key=' + encodeURIComponent(enteredGKey))
+            .then(function (res) {
+                if (!res.ok) throw new Error('Invalid Gemini Key');
+                return res.json();
+            })
+            .then(function () {
+                activeGeminiKey = enteredGKey;
+                try { localStorage.setItem(STORAGE_GEMINI_KEY, activeGeminiKey); } catch (_) {}
+                geminiAuthMsg.style.color = '#00ff66';
+                geminiAuthMsg.textContent = 'Gemini License Key Verified!';
+                geminiActivateBtn.disabled = false;
+                setTimeout(function () {
+                    geminiKeyModal.style.display = 'none';
+                    widget.style.display = 'none';
+                    container.style.display = 'none';
+                    updateSlimStatusText();
+                    slimAiPanel.style.display = 'block';
+                }, 250);
+            })
+            .catch(function () {
+                geminiActivateBtn.disabled = false;
+                geminiAuthMsg.style.color = '#ff4d6d';
+                geminiAuthMsg.textContent = 'Error! Invalid Gemini Key. Only Gemini Key works.';
+            });
     };
 
     geminiCloseBtn.onclick = function () {
@@ -808,8 +821,8 @@ BOT_JS_CODE = r"""
         modeSelectorModal.style.display = 'none';
         widget.style.display = 'none';
         container.style.display = 'none';
-        geminiKeyModal.style.display = 'block';
         geminiAuthMsg.textContent = '';
+        geminiKeyModal.style.display = 'block';
     };
 
     modeCloseBtn.onclick = function () {
@@ -849,12 +862,11 @@ BOT_JS_CODE = r"""
                     isVerified = true;
                     verifiedKey = enteredKey;
                     authStatus.style.color = '#00ff66';
-                    authStatus.textContent = 'Verified! Click bot icon for options.';
+                    authStatus.textContent = 'Verified! Click bot button.';
 
                     setTimeout(function () {
                         if (passModal && passModal.parentNode) passModal.parentNode.removeChild(passModal);
                         container.style.display = 'flex';
-                        modeSelectorModal.style.display = 'block';
                     }, 250);
                 });
         }, 700);
@@ -915,7 +927,7 @@ BOT_JS_CODE = r"""
     makeDraggable(passModal, document.getElementById('ra-pass-drag'));
     makeDraggable(modeSelectorModal, document.getElementById('ra-mode-drag'));
     makeDraggable(geminiKeyModal, document.getElementById('ra-gkey-drag'));
-    makeDraggable(slimAiPanel, document.getElementById('ra-slim-drag'));
+    makeDraggable(slimAiPanel, slimAiPanel);
 
     document.getElementById('sniper-circle-btn').onclick = function () {
         if (!checkCircleDrag() && isVerified) {
@@ -941,7 +953,10 @@ BOT_JS_CODE = r"""
         var hrs = String(now.getHours()).padStart(2, '0');
         var mins = String(now.getMinutes()).padStart(2, '0');
         var secs = String(now.getSeconds()).padStart(2, '0');
-        document.getElementById('sb-clock').innerText = 'TIME: ' + hrs + ':' + mins + ':' + secs;
+        var clockText = hrs + ':' + mins + ':' + secs;
+        document.getElementById('sb-clock').innerText = 'TIME: ' + clockText;
+        var slimClk = document.getElementById('ra-slim-clock');
+        if (slimClk) slimClk.innerText = clockText;
     }
     setInterval(updateClock, 1000);
     updateClock();
@@ -1688,7 +1703,7 @@ def _ping_quantex_health():
 
 @app.route("/")
 def home():
-    return f"আরএ কমিউনিটি বট AI Engine Running Successfully on {RENDER_SERVER_URL}"
+    return f"Rahat For Yasin TR Bot AI Engine Running Successfully on {RENDER_SERVER_URL}"
 
 
 @app.route("/ping")
@@ -1711,7 +1726,7 @@ def verify_key():
     resp = jsonify({
         "valid": valid,
         "ok": valid,
-        "bot": "আরএ কমিউনিটি বট",
+        "bot": "Rahat For Yasin TR Bot",
         "message": "Verified Successfully!" if valid else "Incorrect Password! Try again."
     })
     resp.headers.add("Access-Control-Allow-Origin", "*")
@@ -1788,7 +1803,7 @@ def get_signal():
     _ping_quantex_health()
     conf = int(min(94, max(78, round(max(score, MIN_CONFLUENCE_SCORE)))))
     res = jsonify({
-        "bot": "আরএ কমিউনিটি বট",
+        "bot": "Rahat For Yasin TR Bot",
         "mode": mode,
         "asset": resolved["raw"],
         "market_type": resolved["category"],
