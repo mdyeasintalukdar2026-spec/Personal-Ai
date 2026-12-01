@@ -95,7 +95,15 @@ BOT_JS_CODE = r"""
 
     window.__RA_BOT_LOADED__ = true;
 
-    ['sniper-bot-style', 'sniper-circle-container', 'sniper-bot-widget', 'ra-pass-modal', 'ra-mode-selector-modal', 'ra-ai-assistant-modal'].forEach(function (id) {
+    [
+        'sniper-bot-style',
+        'sniper-circle-container',
+        'sniper-bot-widget',
+        'ra-pass-modal',
+        'ra-mode-selector-modal',
+        'ra-gemini-key-modal',
+        'ra-slim-ai-panel'
+    ].forEach(function (id) {
         var old = document.getElementById(id);
         if (old && old.parentNode) old.parentNode.removeChild(old);
     });
@@ -106,22 +114,15 @@ BOT_JS_CODE = r"""
     var COMMUNITY_NAME = "R-A TRADING COMMUNITY";
     var COMMUNITY_LOGO = "https://i.postimg.cc/CKdmbV76/file-0000000016a482119619e0cb99151c28.png";
     var TELEGRAM_URL = "https://t.me/+x1QYA_1-sSs0NTk1";
-    var DEFAULT_GEMINI_KEY = "AQ.Ab8RN6Jqasg5zd0lL_C84cbncY8Nyh5sNVrGGe8-WdfvZpBU8A";
 
-    var STORAGE_MODE_KEY = "ra_persistent_mode_v3";
-    var STORAGE_GEMINI_KEY = "ra_gemini_key_v3";
-    var STORAGE_AI_STYLE = "ra_ai_style_v3";
+    var STORAGE_GEMINI_KEY = "ra_user_gemini_api_key_v4";
 
     var verifiedKey = "";
-    var selectedMode = "";
-    var activeGeminiKey = DEFAULT_GEMINI_KEY;
-    var activeAiStyle = 1;
+    var isVerified = false;
+    var activeGeminiKey = "";
     try {
-        selectedMode = localStorage.getItem(STORAGE_MODE_KEY) || "";
-        activeGeminiKey = localStorage.getItem(STORAGE_GEMINI_KEY) || DEFAULT_GEMINI_KEY;
-        activeAiStyle = parseInt(localStorage.getItem(STORAGE_AI_STYLE) || "1", 10);
+        activeGeminiKey = localStorage.getItem(STORAGE_GEMINI_KEY) || "";
     } catch (_) {}
-    if ([1, 2, 3, 4].indexOf(activeAiStyle) === -1) activeAiStyle = 1;
 
     var micEnabled = false;
     var recognition = null;
@@ -130,7 +131,7 @@ BOT_JS_CODE = r"""
     var style = document.createElement('style');
     style.id = 'sniper-bot-style';
     style.textContent = `
-        #ra-pass-modal,#ra-mode-selector-modal,#ra-ai-assistant-modal,#sniper-bot-widget,#sniper-circle-container{
+        #ra-pass-modal,#ra-mode-selector-modal,#ra-gemini-key-modal,#ra-slim-ai-panel,#sniper-bot-widget,#sniper-circle-container{
             --sb-down: #ff2468;
             --sb-tone-1: #0a101c;
             --sb-background: #050a12;
@@ -219,7 +220,7 @@ BOT_JS_CODE = r"""
             100%{transform: rotate(360deg);}
         }
 
-        #ra-pass-modal,#ra-mode-selector-modal,#ra-ai-assistant-modal{
+        #ra-pass-modal,#ra-mode-selector-modal,#ra-gemini-key-modal{
             position: fixed;
             top: 50%;
             left: 50%;
@@ -235,7 +236,7 @@ BOT_JS_CODE = r"""
             z-index: 2147483647;
             animation: skBotPanelPopOpen 0.2s cubic-bezier(0.22,1,0.36,1) forwards, skBotFastColorBorder 3.2s infinite linear;
         }
-        #ra-mode-selector-modal,#ra-ai-assistant-modal{display: none;}
+        #ra-mode-selector-modal,#ra-gemini-key-modal{display: none;}
 
         .ra-auth-top{display: flex;justify-content: space-between;align-items: center;margin-bottom: 9px;cursor: grab;}
         .ra-auth-brand{display: flex;align-items: center;gap: 8px;min-width: 0;}
@@ -266,26 +267,45 @@ BOT_JS_CODE = r"""
         .ra-dev-credit{text-align: center;font-size: 7.5px;color: var(--sb-tone-31);margin-top: 6px;letter-spacing: 0.4px;}
 
         .ra-launcher-grid{display: grid;grid-template-columns: 1fr 1fr;gap: 8px;margin-top: 6px;}
-        .ra-launcher-card{background: linear-gradient(145deg, #12243d 0%, #091322 100%);border: 1.5px solid #294b75;border-radius: 11px;padding: 11px 8px;text-align: center;cursor: pointer;transition: transform 0.15s,border-color 0.15s,box-shadow 0.15s;}
-        .ra-launcher-card:hover{transform: translateY(-2px);border-color: var(--sb-accent-cyan);box-shadow: 0 0 16px rgba(0,240,255,0.32);}
-        .ra-launcher-card.active-choice{border-color: var(--sb-primary);box-shadow: 0 0 18px rgba(0,255,102,0.45);}
-        .ra-launcher-icon{font-size: 20px;margin-bottom: 4px;}
+        .ra-launcher-card{background: linear-gradient(145deg, #12243d 0%, #091322 100%);border: 1.5px solid #294b75;border-radius: 11px;padding: 12px 8px;text-align: center;cursor: pointer;transition: transform 0.15s,border-color 0.15s,box-shadow 0.15s;}
+        .ra-launcher-card:hover{transform: translateY(-2px);border-color: var(--sb-accent-cyan);box-shadow: 0 0 16px rgba(0,240,255,0.35);}
+        .ra-launcher-icon{font-size: 21px;margin-bottom: 4px;}
         .ra-launcher-name{font-size: 10.5px;font-weight: 800;color: #ffffff;}
         .ra-launcher-desc{font-size: 8px;color: #93b4cf;margin-top: 2px;}
 
-        .ra-styles-grid{display: grid;grid-template-columns: 1fr 1fr;gap: 6px;margin-bottom: 8px;}
-        .ra-style-pill{background: #0c182a;border: 1px solid #244063;border-radius: 8px;padding: 6px 7px;text-align: left;cursor: pointer;color: #b7cde0;font-size: 9px;font-weight: 700;transition: border-color 0.15s,color 0.15s,background 0.15s;}
-        .ra-style-pill.active{background: linear-gradient(135deg, #0d3a26, #132d4b);border-color: var(--sb-primary);color: var(--sb-primary);box-shadow: 0 0 12px rgba(0,255,102,0.28);}
-        .ra-mic-row{display: flex;gap: 6px;margin-bottom: 7px;}
-        .ra-mic-btn{flex: 1;padding: 7px 8px;border-radius: 8px;border: 1px solid #2e4e75;font-size: 10px;font-weight: 800;cursor: pointer;transition: transform 0.15s,box-shadow 0.15s;}
-        .ra-mic-on{background: linear-gradient(90deg, #105e37, #1ca65f);color: #ffffff;border-color: var(--sb-primary);box-shadow: 0 0 14px rgba(0,255,102,0.4);}
-        .ra-mic-off{background: linear-gradient(90deg, #4b1526, #8f1d42);color: #ffd6e2;border-color: var(--sb-down);}
-        .ra-chat-box{height: 112px;overflow-y: auto;background: #050b14;border: 1px solid #1e3757;border-radius: 9px;padding: 7px;font-size: 9.5px;line-height: 1.4;margin-bottom: 7px;}
-        .ra-msg-user{color: #7dd3fc;margin-bottom: 5px;font-weight: 600;}
-        .ra-msg-ai{color: #a7f3d0;margin-bottom: 6px;}
-        .ra-chat-input-row{display: flex;gap: 5px;}
-        .ra-chat-input{flex: 1;padding: 6px 8px;border-radius: 7px;border: 1px solid #28466b;background: #0b1628;color: #ffffff;font-size: 9.5px;outline: none;}
-        .ra-chat-send{padding: 6px 10px;border-radius: 7px;border: 1px solid #28a362;background: #145e37;color: var(--sb-primary);font-size: 9.5px;font-weight: 800;cursor: pointer;}
+        /* পাতলা / স্লিম (Slim / Compact) AI Assistant Panel */
+        #ra-slim-ai-panel{
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: min(246px, calc(100vw - 24px));
+            background: linear-gradient(155deg, rgba(16,32,56,0.96) 0%, rgba(7,14,26,0.97) 65%, rgba(18,16,42,0.96) 100%);
+            border: 1.5px solid var(--sb-accent-cyan);
+            border-radius: 14px;
+            padding: 8px 9px;
+            box-sizing: border-box;
+            font-family: 'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;
+            color: var(--sb-foreground);
+            z-index: 2147483647;
+            animation: skBotFastColorBorder 3.4s infinite linear;
+        }
+        .ra-slim-head{display: flex;align-items: center;justify-content: space-between;gap: 6px;margin-bottom: 7px;cursor: grab;}
+        .ra-slim-title-wrap{display: flex;align-items: center;gap: 6px;min-width: 0;}
+        .ra-slim-dot{width: 8px;height: 8px;border-radius: 50%;background: var(--sb-primary);box-shadow: 0 0 10px var(--sb-primary);flex-shrink: 0;}
+        .ra-slim-title{font-size: 10px;font-weight: 800;white-space: nowrap;overflow: hidden;text-overflow: ellipsis;background: linear-gradient(90deg, #00ff66, #00f0ff, #c039ff);-webkit-background-clip: text;-webkit-text-fill-color: transparent;}
+        .ra-slim-btns{display: flex;gap: 4px;flex-shrink: 0;}
+        .ra-slim-mini-btn{width: 20px;height: 20px;border-radius: 6px;border: 1px solid #2b496e;background: #0d1b2e;color: #e2e8f0;font-size: 10px;cursor: pointer;display: flex;align-items: center;justify-content: center;}
+        .ra-slim-mini-btn:hover{border-color: var(--sb-accent-cyan);color: var(--sb-accent-cyan);}
+        .ra-slim-mic-btn{width: 100%;padding: 6px 8px;border-radius: 8px;border: 1px solid #2e4e75;font-size: 9.5px;font-weight: 800;cursor: pointer;margin-bottom: 6px;transition: transform 0.12s;}
+        .ra-slim-mic-on{background: linear-gradient(90deg, #0f5e36, #00b894);color: #ffffff;border-color: var(--sb-primary);box-shadow: 0 0 12px rgba(0,255,102,0.45);}
+        .ra-slim-mic-off{background: linear-gradient(90deg, #4b1526, #8f1d42);color: #ffd6e2;border-color: var(--sb-down);}
+        .ra-slim-feed{max-height: 78px;overflow-y: auto;background: rgba(4,9,18,0.85);border: 1px solid #1e3757;border-radius: 8px;padding: 5px 7px;font-size: 9px;line-height: 1.35;margin-bottom: 6px;}
+        .ra-slim-u{color: #38bdf8;margin-bottom: 3px;font-weight: 600;}
+        .ra-slim-a{color: #00ff66;margin-bottom: 4px;}
+        .ra-slim-row{display: flex;gap: 4px;}
+        .ra-slim-in{flex: 1;min-width: 0;padding: 5px 7px;border-radius: 7px;border: 1px solid #274469;background: #091322;color: #ffffff;font-size: 9px;outline: none;}
+        .ra-slim-send{padding: 5px 8px;border-radius: 7px;border: 1px solid #28a362;background: #125834;color: var(--sb-primary);font-size: 9px;font-weight: 800;cursor: pointer;}
 
         #sniper-circle-container{position: fixed;bottom: 24px;right: 24px;z-index: 2147483646;display: none;align-items: center;user-select: none;cursor: grab;}
         #sniper-circle-btn{width: 66px;height: 66px;border-radius: 50%;background: radial-gradient(circle at 30% 30%, #1d3252, var(--sb-tone-1));border: 2.5px solid var(--sb-primary);display: flex;align-items: center;justify-content: center;animation: skBotPulseGlow 2.4s infinite ease-in-out;overflow: hidden;cursor: pointer;}
@@ -366,6 +386,7 @@ BOT_JS_CODE = r"""
     `;
     root.appendChild(style);
 
+    /* ১. পাসওয়ার্ড মডাল */
     var passModal = document.createElement('div');
     passModal.id = 'ra-pass-modal';
     passModal.innerHTML = `
@@ -404,6 +425,7 @@ BOT_JS_CODE = r"""
     `;
     root.appendChild(passModal);
 
+    /* ২. বটের আইকন / সিলেক্টরে ক্লিক করলে ২টা অপশন (SNIPER BOT ও AI ASSISTANT) */
     var modeSelectorModal = document.createElement('div');
     modeSelectorModal.id = 'ra-mode-selector-modal';
     modeSelectorModal.innerHTML = `
@@ -412,75 +434,81 @@ BOT_JS_CODE = r"""
                 <div class="ra-auth-avatar"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
                 <div>
                     <div class="ra-auth-title">${BOT_NAME}</div>
-                    <div class="ra-auth-sub">SELECT ENGINE MODE</div>
+                    <div class="ra-auth-sub">CHOOSE OPTION</div>
                 </div>
             </div>
             <button class="ra-auth-close" id="ra-mode-close" title="Close" aria-label="Close">✕</button>
         </div>
         <div class="ra-launcher-grid">
-            <div class="ra-launcher-card ${selectedMode === 'AI_ASSISTANT' ? 'active-choice' : ''}" id="ra-choose-ai">
-                <div class="ra-launcher-icon">🤖</div>
-                <div class="ra-launcher-name">AI ASSISTANT</div>
-                <div class="ra-launcher-desc">Gemini Voice &amp; Chat</div>
-            </div>
-            <div class="ra-launcher-card ${selectedMode === 'SNIPER_BOT' ? 'active-choice' : ''}" id="ra-choose-sniper">
+            <div class="ra-launcher-card" id="ra-choose-sniper">
                 <div class="ra-launcher-icon">🎯</div>
                 <div class="ra-launcher-name">SNIPER BOT</div>
-                <div class="ra-launcher-desc">Sniper AI Signal Engine</div>
+                <div class="ra-launcher-desc">Original Sniper System</div>
+            </div>
+            <div class="ra-launcher-card" id="ra-choose-ai">
+                <div class="ra-launcher-icon">🤖</div>
+                <div class="ra-launcher-name">AI ASSISTANT</div>
+                <div class="ra-launcher-desc">Gemini API &amp; Voice</div>
             </div>
         </div>
-        <div class="ra-dev-credit">Persistent Mode Enabled • developer by rahat</div>
+        <div class="ra-dev-credit">${BOT_NAME} • developer by rahat</div>
     `;
     root.appendChild(modeSelectorModal);
 
-    var aiAssistantModal = document.createElement('div');
-    aiAssistantModal.id = 'ra-ai-assistant-modal';
-    aiAssistantModal.innerHTML = `
-        <div class="ra-auth-top" id="ra-ai-drag">
+    /* ৩. AI ASSISTANT ক্লিক করলে Gemini API Key চাওয়ার মডাল */
+    var geminiKeyModal = document.createElement('div');
+    geminiKeyModal.id = 'ra-gemini-key-modal';
+    geminiKeyModal.innerHTML = `
+        <div class="ra-auth-top" id="ra-gkey-drag">
             <div class="ra-auth-brand">
                 <div class="ra-auth-avatar"><img src="${BOT_LOGO}" alt="${BOT_NAME}"></div>
                 <div>
-                    <div class="ra-auth-title">${BOT_NAME} • AI</div>
-                    <div class="ra-auth-sub">FEMALE VOICE • 4 STYLES</div>
+                    <div class="ra-auth-title">GEMINI AI ASSISTANT</div>
+                    <div class="ra-auth-sub">API KEY ACTIVATION</div>
                 </div>
             </div>
-            <button class="ra-auth-close" id="ra-ai-close" title="Hide AI Assistant" aria-label="Close">✕</button>
+            <button class="ra-auth-close" id="ra-gkey-close" title="Close" aria-label="Close">✕</button>
         </div>
+        <label class="ra-key-label" for="ra-gemini-input">Enter Gemini API Key</label>
+        <input id="ra-gemini-input" class="ra-key-input" type="password" value="${activeGeminiKey}" placeholder="Paste your Gemini API Key (AIza...)" autocomplete="off" />
+        <button id="ra-gemini-activate-btn" class="ra-activate-btn">ACTIVATE GEMINI AI</button>
+        <div id="ra-gemini-auth-msg" class="ra-auth-status"></div>
+        <div class="ra-dev-credit">${BOT_NAME} • Gemini Voice Engine</div>
+    `;
+    root.appendChild(geminiKeyModal);
 
-        <label class="ra-key-label" for="ra-gemini-key-input">Gemini License / API Key</label>
-        <div style="display:flex;gap:5px;margin-bottom:7px;">
-            <input id="ra-gemini-key-input" class="ra-key-input" style="margin-bottom:0;flex:1;" type="text" value="${activeGeminiKey}" placeholder="Enter Gemini API Key" autocomplete="off" />
-            <button id="ra-gemini-save-btn" class="ra-chat-send">VERIFY</button>
+    /* ৪. Gemini API Key দেওয়ার সাথে সাথে পাতলা (Slim) AI বট প্যানেল (Mic On/Off + Cross Button) */
+    var slimAiPanel = document.createElement('div');
+    slimAiPanel.id = 'ra-slim-ai-panel';
+    slimAiPanel.innerHTML = `
+        <div class="ra-slim-head" id="ra-slim-drag">
+            <div class="ra-slim-title-wrap">
+                <span class="ra-slim-dot"></span>
+                <span class="ra-slim-title">GEMINI AI • ${BOT_NAME}</span>
+            </div>
+            <div class="ra-slim-btns">
+                <button type="button" class="ra-slim-mini-btn" id="ra-slim-menu-btn" title="Switch Bot">⇄</button>
+                <button type="button" class="ra-slim-mini-btn" id="ra-slim-close-btn" title="Close" aria-label="Close">✕</button>
+            </div>
         </div>
-        <div id="ra-gemini-status" style="font-size:8.5px;color:#00ff66;margin-bottom:7px;font-weight:700;">Gemini API Key Loaded</div>
-
-        <div class="ra-styles-grid" id="ra-ai-styles-grid">
-            <button type="button" class="ra-style-pill ${activeAiStyle === 1 ? 'active' : ''}" data-style="1">Style 1: Smart Mentor</button>
-            <button type="button" class="ra-style-pill ${activeAiStyle === 2 ? 'active' : ''}" data-style="2">Style 2: Friendly Chat</button>
-            <button type="button" class="ra-style-pill ${activeAiStyle === 3 ? 'active' : ''}" data-style="3">Style 3: Market Analyst</button>
-            <button type="button" class="ra-style-pill ${activeAiStyle === 4 ? 'active' : ''}" data-style="4">Style 4: Quick Crisp</button>
+        <button type="button" id="ra-slim-mic-btn" class="ra-slim-mic-btn ra-slim-mic-off">🎙️ MIC: OFF (Click ON)</button>
+        <div class="ra-slim-feed" id="ra-slim-feed">
+            <div class="ra-slim-a">Gemini AI অ্যাক্টিভ! মাইক অন করে কথা বলুন বা নিচে লিখুন।</div>
         </div>
-
-        <div class="ra-mic-row">
-            <button type="button" id="ra-mic-toggle-btn" class="ra-mic-btn ra-mic-off">🎙️ MIC: OFF (Click ON)</button>
-        </div>
-
-        <div class="ra-chat-box" id="ra-ai-chat-box">
-            <div class="ra-msg-ai">আসসালামু আলাইকুম! আমি ${BOT_NAME}-এর Gemini AI Assistant (Female Voice)। মাইক অন করে যা ইচ্ছা কথা বলতে পারেন।</div>
-        </div>
-
-        <div class="ra-chat-input-row">
-            <input id="ra-ai-text-input" class="ra-chat-input" type="text" placeholder="Type or speak anything..." />
-            <button type="button" id="ra-ai-send-btn" class="ra-chat-send">SEND</button>
+        <div class="ra-slim-row">
+            <input id="ra-slim-input" class="ra-slim-in" type="text" placeholder="Ask Gemini AI..." />
+            <button type="button" id="ra-slim-send" class="ra-slim-send">SEND</button>
         </div>
     `;
-    root.appendChild(aiAssistantModal);
+    root.appendChild(slimAiPanel);
 
+    /* ৫. ভাসমান বট আইকন (পাসওয়ার্ডের পর শো করবে এবং ক্লিক করলে ২টা অপশন দেখাবে) */
     var container = document.createElement('div');
     container.id = 'sniper-circle-container';
     container.innerHTML = '<div id="sniper-circle-btn" title="Open ' + BOT_NAME + '"><img src="' + BOT_LOGO + '" alt="' + BOT_NAME + '"></div>';
     root.appendChild(container);
 
+    /* ৬. শুরুতে দেওয়া স্নাইপার বট ইন্টারফেস */
     var widget = document.createElement('div');
     widget.id = 'sniper-bot-widget';
     widget.innerHTML = `
@@ -493,7 +521,7 @@ BOT_JS_CODE = r"""
                 </div>
             </div>
             <div class="sb-controls">
-                <button id="sb-switch-mode-btn" title="Switch Mode">⇄</button>
+                <button id="sb-switch-mode-btn" title="Switch Bot">⇄</button>
                 <button id="sb-min-btn" title="Minimize" aria-label="Minimize">−</button>
             </div>
         </div>
@@ -566,49 +594,54 @@ BOT_JS_CODE = r"""
     var activateBtn = document.getElementById('ra-activate-btn');
     var authStatus = document.getElementById('ra-auth-status');
     var closeAuthBtn = document.getElementById('ra-auth-close');
-    var chooseAiBtn = document.getElementById('ra-choose-ai');
-    var chooseSniperBtn = document.getElementById('ra-choose-sniper');
-    var modeCloseBtn = document.getElementById('ra-mode-close');
-    var aiCloseBtn = document.getElementById('ra-ai-close');
-    var geminiInput = document.getElementById('ra-gemini-key-input');
-    var geminiSaveBtn = document.getElementById('ra-gemini-save-btn');
-    var geminiStatus = document.getElementById('ra-gemini-status');
-    var micToggleBtn = document.getElementById('ra-mic-toggle-btn');
-    var aiChatBox = document.getElementById('ra-ai-chat-box');
-    var aiTextInput = document.getElementById('ra-ai-text-input');
-    var aiSendBtn = document.getElementById('ra-ai-send-btn');
 
-    function speakFemaleVoice(text) {
-        if (!micEnabled || !('speechSynthesis' in window)) return;
+    var chooseSniperBtn = document.getElementById('ra-choose-sniper');
+    var chooseAiBtn = document.getElementById('ra-choose-ai');
+    var modeCloseBtn = document.getElementById('ra-mode-close');
+
+    var geminiInput = document.getElementById('ra-gemini-input');
+    var geminiActivateBtn = document.getElementById('ra-gemini-activate-btn');
+    var geminiCloseBtn = document.getElementById('ra-gkey-close');
+    var geminiAuthMsg = document.getElementById('ra-gemini-auth-msg');
+
+    var slimMicBtn = document.getElementById('ra-slim-mic-btn');
+    var slimCloseBtn = document.getElementById('ra-slim-close-btn');
+    var slimMenuBtn = document.getElementById('ra-slim-menu-btn');
+    var slimFeed = document.getElementById('ra-slim-feed');
+    var slimInput = document.getElementById('ra-slim-input');
+    var slimSendBtn = document.getElementById('ra-slim-send');
+
+    function speakVoiceReply(text) {
+        if (!('speechSynthesis' in window)) return;
         try {
             window.speechSynthesis.cancel();
-            var cleanText = String(text || '').replace(/[*#_`~]/g, '').trim();
-            if (!cleanText) return;
-            var utter = new SpeechSynthesisUtterance(cleanText);
+            var clean = String(text || '').replace(/[*#_`~]/g, '').trim();
+            if (!clean) return;
+            var utter = new SpeechSynthesisUtterance(clean);
             var voices = window.speechSynthesis.getVoices() || [];
-            var femaleVoice = null;
+            var chosen = null;
             for (var i = 0; i < voices.length; i++) {
-                if (/female|zira|samantha|victoria|google uk english female|aria|jenny|ava|hazel|susan/i.test(voices[i].name)) {
-                    femaleVoice = voices[i];
+                if (/bn|bengali|bangla/i.test(voices[i].lang)) {
+                    chosen = voices[i];
                     break;
                 }
             }
-            if (!femaleVoice) {
+            if (!chosen) {
                 for (var j = 0; j < voices.length; j++) {
-                    if (/bn|en/i.test(voices[j].lang)) {
-                        femaleVoice = voices[j];
+                    if (/female|zira|samantha|victoria|aria|jenny|ava|en/i.test(voices[j].name) || /en/i.test(voices[j].lang)) {
+                        chosen = voices[j];
                         break;
                     }
                 }
             }
-            if (femaleVoice) utter.voice = femaleVoice;
-            utter.pitch = 1.22;
-            utter.rate = 1.03;
+            if (chosen) utter.voice = chosen;
+            utter.rate = 1.02;
+            utter.pitch = 1.15;
             window.speechSynthesis.speak(utter);
         } catch (_) {}
     }
 
-    function stopMicCompletely() {
+    function stopMicAndVoice() {
         micEnabled = false;
         if ('speechSynthesis' in window) {
             try { window.speechSynthesis.cancel(); } catch (_) {}
@@ -617,150 +650,142 @@ BOT_JS_CODE = r"""
             try { recognition.onend = null; recognition.stop(); } catch (_) {}
             recognition = null;
         }
-        micToggleBtn.className = 'ra-mic-btn ra-mic-off';
-        micToggleBtn.innerText = '🎙️ MIC: OFF (Click ON)';
+        slimMicBtn.className = 'ra-slim-mic-btn ra-slim-mic-off';
+        slimMicBtn.innerText = '🎙️ MIC: OFF (Click ON)';
     }
 
-    function startMicListening() {
+    function startVoiceRecognition() {
         var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SpeechRec) {
-            geminiStatus.style.color = '#ffd000';
-            geminiStatus.textContent = 'Voice input uses text box; Female Voice TTS is ON.';
-            return;
-        }
+        if (!SpeechRec) return;
         try {
             recognition = new SpeechRec();
             recognition.lang = 'bn-BD';
             recognition.continuous = false;
             recognition.interimResults = false;
-            recognition.onresult = function (event) {
+            recognition.onresult = function (e) {
                 if (!micEnabled) return;
-                var transcript = event.results[0] && event.results[0][0] ? event.results[0][0].transcript : '';
-                if (transcript) {
-                    handleAiPrompt(transcript);
+                var spoken = e.results && e.results[0] && e.results[0][0] ? e.results[0][0].transcript : '';
+                if (spoken) {
+                    askGeminiAi(spoken);
                 }
             };
             recognition.onend = function () {
-                if (micEnabled && aiAssistantModal.style.display === 'block') {
+                if (micEnabled && slimAiPanel.style.display === 'block') {
                     setTimeout(function () {
                         if (micEnabled && recognition) {
                             try { recognition.start(); } catch (_) {}
                         }
-                    }, 350);
+                    }, 300);
                 }
             };
             recognition.start();
         } catch (_) {}
     }
 
-    micToggleBtn.onclick = function () {
+    slimMicBtn.onclick = function () {
         if (micEnabled) {
-            stopMicCompletely();
+            stopMicAndVoice();
         } else {
             micEnabled = true;
-            micToggleBtn.className = 'ra-mic-btn ra-mic-on';
-            micToggleBtn.innerText = '🎙️ MIC: ON (Speaking / Listening)';
-            startMicListening();
+            slimMicBtn.className = 'ra-slim-mic-btn ra-slim-mic-on';
+            slimMicBtn.innerText = '🎙️ MIC: ON (Speaking / Listening)';
+            startVoiceRecognition();
         }
     };
 
-    var stylePills = document.querySelectorAll('#ra-ai-styles-grid .ra-style-pill');
-    for (var sIdx = 0; sIdx < stylePills.length; sIdx++) {
-        stylePills[sIdx].onclick = function () {
-            for (var k = 0; k < stylePills.length; k++) {
-                stylePills[k].classList.remove('active');
-            }
-            this.classList.add('active');
-            activeAiStyle = parseInt(this.getAttribute('data-style') || '1', 10);
-            try { localStorage.setItem(STORAGE_AI_STYLE, String(activeAiStyle)); } catch (_) {}
-        };
+    function appendSlimMsg(who, msg, isUser) {
+        var row = document.createElement('div');
+        row.className = isUser ? 'ra-slim-u' : 'ra-slim-a';
+        row.textContent = who + ': ' + msg;
+        slimFeed.appendChild(row);
+        slimFeed.scrollTop = slimFeed.scrollHeight;
     }
 
-    geminiSaveBtn.onclick = function () {
-        var k = (geminiInput.value || '').trim();
-        if (!k) {
-            geminiStatus.style.color = '#ff4d6d';
-            geminiStatus.textContent = 'Please enter a valid Gemini API Key.';
-            return;
-        }
-        activeGeminiKey = k;
-        try { localStorage.setItem(STORAGE_GEMINI_KEY, activeGeminiKey); } catch (_) {}
-        geminiStatus.style.color = '#00ff66';
-        geminiStatus.textContent = 'License / Gemini API Key Verified & Saved!';
-    };
-
-    function appendAiMessage(sender, text, isUser) {
-        var div = document.createElement('div');
-        div.className = isUser ? 'ra-msg-user' : 'ra-msg-ai';
-        div.textContent = sender + ': ' + text;
-        aiChatBox.appendChild(div);
-        aiChatBox.scrollTop = aiChatBox.scrollHeight;
-    }
-
-    function getStyleInstruction() {
-        switch (activeAiStyle) {
-            case 2:
-                return "Reply like a warm, friendly companion in natural Bengali.";
-            case 3:
-                return "Reply with analytical clarity and practical insight in Bengali.";
-            case 4:
-                return "Reply concisely and directly in Bengali.";
-            default:
-                return "Reply helpfully like a smart personal AI assistant in Bengali.";
-        }
-    }
-
-    function handleAiPrompt(userPrompt) {
-        var cleanPrompt = String(userPrompt || '').trim();
-        if (!cleanPrompt || isAiBusy) return;
+    function askGeminiAi(promptText) {
+        var q = String(promptText || '').trim();
+        if (!q || isAiBusy) return;
         isAiBusy = true;
-        appendAiMessage('You', cleanPrompt, true);
-        aiTextInput.value = '';
+        appendSlimMsg('You', q, true);
+        slimInput.value = '';
 
-        var keyToUse = (geminiInput.value || activeGeminiKey || DEFAULT_GEMINI_KEY).trim();
-        activeGeminiKey = keyToUse;
-        try { localStorage.setItem(STORAGE_GEMINI_KEY, keyToUse); } catch (_) {}
+        var gKey = (activeGeminiKey || geminiInput.value || '').trim();
+        var endpoint = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent' + (gKey ? ('?key=' + encodeURIComponent(gKey)) : '');
 
-        fetch(
-            'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(keyToUse),
-            {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    contents: [{
-                        parts: [{
-                            text: getStyleInstruction() + '\nUser says: ' + cleanPrompt
-                        }]
+        fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                contents: [{
+                    parts: [{
+                        text: 'তুমি একজন বুদ্ধিমান ও সাহায্যকারী বাংলা AI অ্যাসিস্ট্যান্ট। ব্যবহারকারীর যেকোনো প্রশ্নের স্পষ্ট ও সহজ উত্তর দাও।\nUser: ' + q
                     }]
-                })
-            }
-        )
+                }]
+            })
+        })
             .then(function (r) { return r.ok ? r.json() : null; })
             .then(function (data) {
-                var txt = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
-                if (txt) return txt;
+                var reply = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+                if (reply) return reply;
                 return fetch(SERVER_URL + '/ai-chat', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ prompt: cleanPrompt, style: activeAiStyle, gemini_key: keyToUse })
+                    body: JSON.stringify({ prompt: q, gemini_key: gKey })
                 })
                     .then(function (sr) { return sr.ok ? sr.json() : null; })
-                    .then(function (sd) { return (sd && sd.reply) || 'আমি আপনার কথা বুঝতে পেরেছি। অনুগ্রহ করে আবার বলুন বা লিখুন।'; });
+                    .then(function (sd) { return (sd && sd.reply) || 'আমি শুনছি, অনুগ্রহ করে আবার বলুন।'; });
             })
             .catch(function () {
-                return 'আমি আপনার কথা বুঝতে পেরেছি। অনুগ্রহ করে আবার বলুন বা লিখুন।';
+                return 'কানেকশনে সমস্যা হচ্ছে, অনুগ্রহ করে আবার চেষ্টা করুন।';
             })
-            .then(function (replyText) {
-                appendAiMessage('AI', replyText, false);
-                speakFemaleVoice(replyText);
+            .then(function (finalReply) {
+                appendSlimMsg('Gemini', finalReply, false);
+                if (micEnabled) {
+                    speakVoiceReply(finalReply);
+                }
                 isAiBusy = false;
             });
     }
 
-    aiSendBtn.onclick = function () { handleAiPrompt(aiTextInput.value); };
-    aiTextInput.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter') handleAiPrompt(aiTextInput.value);
+    slimSendBtn.onclick = function () { askGeminiAi(slimInput.value); };
+    slimInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') askGeminiAi(slimInput.value);
     });
+
+    slimCloseBtn.onclick = function () {
+        stopMicAndVoice();
+        slimAiPanel.style.display = 'none';
+        container.style.display = 'flex';
+    };
+
+    slimMenuBtn.onclick = function () {
+        stopMicAndVoice();
+        slimAiPanel.style.display = 'none';
+        modeSelectorModal.style.display = 'block';
+    };
+
+    geminiActivateBtn.onclick = function () {
+        var enteredGKey = (geminiInput.value || '').trim();
+        if (!enteredGKey || enteredGKey.length < 10) {
+            geminiAuthMsg.style.color = '#ff4d6d';
+            geminiAuthMsg.textContent = 'সঠিক Gemini API Key দিন!';
+            return;
+        }
+        activeGeminiKey = enteredGKey;
+        try { localStorage.setItem(STORAGE_GEMINI_KEY, activeGeminiKey); } catch (_) {}
+        geminiAuthMsg.style.color = '#00ff66';
+        geminiAuthMsg.textContent = 'Gemini AI Activated!';
+        setTimeout(function () {
+            geminiKeyModal.style.display = 'none';
+            widget.style.display = 'none';
+            container.style.display = 'none';
+            slimAiPanel.style.display = 'block';
+        }, 250);
+    };
+
+    geminiCloseBtn.onclick = function () {
+        geminiKeyModal.style.display = 'none';
+        container.style.display = 'flex';
+    };
 
     function openWidgetAnimated() {
         widget.classList.remove('sb-opening');
@@ -770,33 +795,26 @@ BOT_JS_CODE = r"""
         setTimeout(function () { widget.classList.remove('sb-opening'); }, 220);
     }
 
-    function activatePersistentMode(modeName, showWidgetNow) {
-        selectedMode = modeName;
-        try { localStorage.setItem(STORAGE_MODE_KEY, modeName); } catch (_) {}
+    chooseSniperBtn.onclick = function () {
         modeSelectorModal.style.display = 'none';
+        geminiKeyModal.style.display = 'none';
+        slimAiPanel.style.display = 'none';
+        stopMicAndVoice();
+        container.style.display = 'flex';
+        openWidgetAnimated();
+    };
 
-        if (modeName === 'AI_ASSISTANT') {
-            widget.style.display = 'none';
-            container.style.display = 'none';
-            aiAssistantModal.style.display = 'block';
-        } else {
-            aiAssistantModal.style.display = 'none';
-            stopMicCompletely();
-            container.style.display = 'flex';
-            if (showWidgetNow) {
-                openWidgetAnimated();
-            } else {
-                widget.style.display = 'none';
-            }
-        }
-    }
+    chooseAiBtn.onclick = function () {
+        modeSelectorModal.style.display = 'none';
+        widget.style.display = 'none';
+        container.style.display = 'none';
+        geminiKeyModal.style.display = 'block';
+        geminiAuthMsg.textContent = '';
+    };
 
-    chooseAiBtn.onclick = function () { activatePersistentMode('AI_ASSISTANT', false); };
-    chooseSniperBtn.onclick = function () { activatePersistentMode('SNIPER_BOT', true); };
-    modeCloseBtn.onclick = function () { modeSelectorModal.style.display = 'none'; };
-    aiCloseBtn.onclick = function () {
-        stopMicCompletely();
-        aiAssistantModal.style.display = 'none';
+    modeCloseBtn.onclick = function () {
+        modeSelectorModal.style.display = 'none';
+        container.style.display = 'flex';
     };
 
     function handleActivate() {
@@ -820,30 +838,26 @@ BOT_JS_CODE = r"""
                 .then(function (res) { return res.ok ? res.json() : null; })
                 .catch(function () { return null; })
                 .then(function (data) {
-                    var isValid = Boolean(data && data.valid) || (enteredKey === "RA-VIP-2026");
-                    if (!isValid) {
+                    var valid = Boolean(data && data.valid) || (enteredKey === "RA-VIP-2026");
+                    if (!valid) {
                         authStatus.style.color = '#ff4d6d';
                         authStatus.textContent = 'Incorrect Password! Try again.';
                         activateBtn.disabled = false;
                         return;
                     }
 
+                    isVerified = true;
                     verifiedKey = enteredKey;
                     authStatus.style.color = '#00ff66';
-                    authStatus.textContent = 'Verified! Launching engine...';
+                    authStatus.textContent = 'Verified! Click bot icon for options.';
 
                     setTimeout(function () {
                         if (passModal && passModal.parentNode) passModal.parentNode.removeChild(passModal);
-                        if (selectedMode === 'SNIPER_BOT') {
-                            activatePersistentMode('SNIPER_BOT', true);
-                        } else if (selectedMode === 'AI_ASSISTANT') {
-                            activatePersistentMode('AI_ASSISTANT', false);
-                        } else {
-                            modeSelectorModal.style.display = 'block';
-                        }
-                    }, 300);
+                        container.style.display = 'flex';
+                        modeSelectorModal.style.display = 'block';
+                    }, 250);
                 });
-        }, 900);
+        }, 700);
     }
 
     activateBtn.onclick = handleActivate;
@@ -900,17 +914,22 @@ BOT_JS_CODE = r"""
     makeDraggable(widget, document.getElementById('sb-header'));
     makeDraggable(passModal, document.getElementById('ra-pass-drag'));
     makeDraggable(modeSelectorModal, document.getElementById('ra-mode-drag'));
-    makeDraggable(aiAssistantModal, document.getElementById('ra-ai-drag'));
+    makeDraggable(geminiKeyModal, document.getElementById('ra-gkey-drag'));
+    makeDraggable(slimAiPanel, document.getElementById('ra-slim-drag'));
 
     document.getElementById('sniper-circle-btn').onclick = function () {
-        if (!checkCircleDrag()) {
-            if (widget.style.display === 'block') {
-                widget.style.display = 'none';
+        if (!checkCircleDrag() && isVerified) {
+            if (modeSelectorModal.style.display === 'block') {
+                modeSelectorModal.style.display = 'none';
             } else {
-                openWidgetAnimated();
+                widget.style.display = 'none';
+                geminiKeyModal.style.display = 'none';
+                slimAiPanel.style.display = 'none';
+                modeSelectorModal.style.display = 'block';
             }
         }
     };
+
     document.getElementById('sb-min-btn').onclick = function () { widget.style.display = 'none'; };
     document.getElementById('sb-switch-mode-btn').onclick = function () {
         widget.style.display = 'none';
@@ -946,7 +965,7 @@ BOT_JS_CODE = r"""
             var candidates = document.querySelectorAll('[class*="asset"],[class*="pair"],[class*="symbol"],[class*="market"],[data-testid*="asset"],header button,header span,header div');
             for (var i = 0; i < candidates.length; i++) {
                 var el = candidates[i];
-                if (widget.contains(el) || passModal.contains(el) || container.contains(el) || aiAssistantModal.contains(el) || modeSelectorModal.contains(el)) continue;
+                if (widget.contains(el) || passModal.contains(el) || container.contains(el) || geminiKeyModal.contains(el) || slimAiPanel.contains(el) || modeSelectorModal.contains(el)) continue;
                 var txt = (el.innerText || el.textContent || '').trim();
                 if (!txt || txt.length > 35) continue;
                 var found = normalizeAssetText(txt);
@@ -958,7 +977,7 @@ BOT_JS_CODE = r"""
             var timeEls = document.querySelectorAll('[class*="time"],[class*="timeframe"],[class*="expiry"],[class*="duration"],button,[role="button"]');
             for (var j = 0; j < timeEls.length; j++) {
                 var tel = timeEls[j];
-                if (widget.contains(tel) || passModal.contains(tel) || container.contains(tel) || aiAssistantModal.contains(tel) || modeSelectorModal.contains(tel)) continue;
+                if (widget.contains(tel) || passModal.contains(tel) || container.contains(tel) || geminiKeyModal.contains(tel) || slimAiPanel.contains(tel) || modeSelectorModal.contains(tel)) continue;
                 var t = (tel.innerText || tel.textContent || '').trim();
                 if (/^(5s|10s|15s|30s|1m|2m|5m)$/i.test(t) && (tel.getAttribute('aria-pressed') === 'true' || tel.getAttribute('aria-selected') === 'true' || /active|selected|current/i.test(tel.className || ''))) {
                     timeframe = t;
@@ -981,7 +1000,7 @@ BOT_JS_CODE = r"""
             var targetBtn = null;
             for (var i = 0; i < buttons.length; i++) {
                 var btn = buttons[i];
-                if (widget.contains(btn) || container.contains(btn) || passModal.contains(btn) || aiAssistantModal.contains(btn) || modeSelectorModal.contains(btn)) continue;
+                if (widget.contains(btn) || container.contains(btn) || passModal.contains(btn) || geminiKeyModal.contains(btn) || slimAiPanel.contains(btn) || modeSelectorModal.contains(btn)) continue;
                 var text = (btn.innerText || btn.textContent || '').trim().toUpperCase();
                 if (isUp && (text.indexOf('BUY') !== -1 || text.indexOf('HIGHER') !== -1 || text.indexOf('CALL') !== -1)) { targetBtn = btn; break; }
                 else if (!isUp && (text.indexOf('SELL') !== -1 || text.indexOf('LOWER') !== -1 || text.indexOf('PUT') !== -1)) { targetBtn = btn; break; }
@@ -989,7 +1008,7 @@ BOT_JS_CODE = r"""
             if (!targetBtn) {
                 var selector = isUp ? '.btn-call,[class*="call"],.pointer-events-auto.bg-green-600,.bg-green-500' : '.btn-put,[class*="put"],.pointer-events-auto.bg-red-600,.bg-red-500';
                 var candidate = document.querySelector(selector);
-                if (candidate && !widget.contains(candidate) && !container.contains(candidate) && !passModal.contains(candidate) && !aiAssistantModal.contains(candidate) && !modeSelectorModal.contains(candidate)) {
+                if (candidate && !widget.contains(candidate) && !container.contains(candidate) && !passModal.contains(candidate) && !geminiKeyModal.contains(candidate) && !slimAiPanel.contains(candidate) && !modeSelectorModal.contains(candidate)) {
                     targetBtn = candidate;
                 }
             }
@@ -1710,7 +1729,6 @@ def ai_chat():
 
     data = request.get_json(silent=True) or {}
     prompt = str(data.get("prompt") or "").strip()
-    style = int(data.get("style") or 1)
     custom_gemini = str(data.get("gemini_key") or "").strip()
 
     keys_to_try = ([custom_gemini] if custom_gemini else []) + gemini_pool.ordered_keys()
@@ -1720,7 +1738,7 @@ def ai_chat():
         try:
             r = http_session.post(
                 f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={g_key}",
-                json={"contents": [{"parts": [{"text": f"Style {style}: {prompt}"}]}]},
+                json={"contents": [{"parts": [{"text": prompt}]}]},
                 timeout=3.0,
             )
             if r.status_code == 200:
@@ -1735,7 +1753,7 @@ def ai_chat():
         except Exception:
             continue
 
-    res = jsonify({"reply": "আমি আপনার কথা বুঝতে পেরেছি। আবার বলুন বা লিখুন।"})
+    res = jsonify({"reply": "আমি শুনছি, অনুগ্রহ করে আবার বলুন বা লিখুন।"})
     res.headers.add("Access-Control-Allow-Origin", "*")
     return res
 
