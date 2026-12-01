@@ -1,7 +1,7 @@
 (function () {
     if (document.getElementById('sniper-bot-widget')) return;
 
-    const SERVER_URL = "https://new-sniper-bot.onrender.com";
+    const SERVER_URL = "https://personal-ai-m6sy.onrender.com
     const LOGO_SRC = "https://sk-signal-scout.lovable.app/__l5e/assets-v1/9e7ff333-8877-4229-a41a-d775f83ca2ae/sk-owner-hd.png";
 
     const style = document.createElement('style');
